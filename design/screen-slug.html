@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen. — slug line variations</title>
+<style>
+:root{
+  --b1:#2f6db0; --b2:#6d5ac0;
+  --grad:linear-gradient(135deg,var(--b1),var(--b2));
+  --rail:#f4f4f6; --rail-line:#e4e4e8; --line:#d5d2cb; --faint-line:#e3e0da;
+  --text:#26241f; --dim:#6a665f; --faint:#9a958c;
+  --hero-1:#e8f1ff; --hero-2:#f0e9ff; --hero-3:#e6f8f1;
+  --sh-sm:0 1px 2px rgba(40,36,30,.10); --sh-md:0 2px 10px rgba(40,36,30,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.page{max-width:1140px;margin:0 auto;padding:44px 28px 100px}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:-.02em}
+.lede{color:var(--dim);margin:0 0 26px;max-width:76ch}
+h3{font-size:15px;margin:38px 0 12px}
+.rule{height:1px;background:var(--faint-line);margin:34px 0}
+
+.wm{display:inline-flex;align-items:baseline;font-weight:700;letter-spacing:-.03em;
+  color:var(--text);white-space:nowrap}
+.wm .dot{background:var(--grad);-webkit-background-clip:text;background-clip:text;
+  color:transparent}
+.wm.inv{color:#fff}.wm.inv .dot{-webkit-text-fill-color:#fff;color:#fff}
+.wm.mono{color:var(--text)}.wm.mono .dot{background:none;color:var(--text)}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{border:1px solid var(--faint-line);border-radius:13px;overflow:hidden}
+.card-head{display:flex;align-items:baseline;gap:9px;padding:12px 18px;background:var(--rail);
+  border-bottom:1px solid var(--faint-line)}
+.card-head h2{margin:0;font-size:13.5px}
+.card-head .tag{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
+.card-body{display:grid;grid-template-columns:96px 1fr;align-items:center}
+.big{display:grid;place-items:center;padding:22px 0;border-right:1px solid var(--faint-line);
+  background:#fcfcfd;min-height:110px}
+.lock{display:flex;align-items:center;gap:11px;padding:22px 20px}
+.card-foot{display:flex;align-items:center;gap:12px;padding:11px 18px;background:var(--rail);
+  border-top:1px solid var(--faint-line)}
+.card-foot .note{margin-left:auto;font-size:11.5px;color:var(--dim);text-align:right;max-width:30ch}
+.tile{display:grid;place-items:center;background:var(--grad);border-radius:22%;
+  box-shadow:var(--sh-sm);flex:0 0 auto}
+.t44{width:44px;height:44px}.t28{width:28px;height:28px;border-radius:24%}
+.t20{width:20px;height:20px;border-radius:26%}.t16{width:16px;height:16px;border-radius:28%}
+.tile svg{display:block}
+
+.lockups{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lock-box{border:1px solid var(--faint-line);border-radius:12px;overflow:hidden}
+.lock-cap{font-size:11px;color:var(--faint);padding:8px 14px;background:var(--rail);
+  border-bottom:1px solid var(--faint-line)}
+.lock-stage{display:grid;place-items:center;padding:34px 18px;min-height:120px}
+.lock-stage.dark{background:#26241f}
+.lock-stage.grad{background:var(--grad)}
+.lock-stage.hero{background:linear-gradient(108deg,var(--hero-1),var(--hero-2) 52%,var(--hero-3))}
+.stack{display:flex;flex-direction:column;align-items:center;gap:10px}
+
+.situ{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.situ-box{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--sh-sm)}
+.situ-cap{font-size:11px;color:var(--faint);padding:7px 12px;background:var(--rail);
+  border-bottom:1px solid var(--rail-line)}
+.rail-demo{display:flex;gap:9px;align-items:center;padding:0 14px;background:var(--rail);height:62px}
+.tab-demo{display:flex;gap:14px;align-items:center;padding:0 14px;background:#fff;height:52px;
+  border-bottom:1px solid var(--rail-line)}
+.tab-demo .tabs{display:flex;gap:3px;padding:3px;background:var(--rail);
+  border:1px solid var(--rail-line);border-radius:9px}
+.tab-demo .tb{font-size:12px;color:var(--dim);padding:5px 12px;border-radius:6px}
+.tab-demo .tb.on{background:var(--grad);color:#fff;font-weight:600}
+
+.tip{background:#f6f8fc;border:1px solid #dde6f3;border-radius:11px;padding:16px 20px;
+  font-size:13px;color:var(--dim);margin-top:26px}
+.tip b{color:var(--text)}
+.tip ul{margin:8px 0 0;padding-left:18px}.tip li{margin-bottom:5px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2f6db0"/><stop offset="1" stop-color="#6d5ac0"/>
+  </linearGradient>
+</defs></svg>
+
+<div class="page">
+<h1><span class="wm" style="font-size:25px">Screen<span class="dot">.</span></span>
+  &nbsp;— eight slug line marks</h1>
+<p class="lede">All the same idea — bars standing for lines of a screenplay — pushed in
+different directions. The name is landscape and about the finished thing, so most of these
+sit wider than they are tall. Each is shown large, locked up with the name, and as a tile down
+to 16px, which is where a favicon lives.</p>
+
+<div class="grid">
+
+  <!-- A -->
+  <div class="card">
+    <div class="card-head"><h2>A · Ragged</h2><span class="tag">baseline</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="3" y="15.6" width="20" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22.2" width="14" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="3" y="15.6" width="20" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22.2" width="14" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.6" rx="1.8" fill="#fff"/>
+        <rect x="3" y="15.6" width="20" height="3.6" rx="1.8" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22.2" width="14" height="3.6" rx="1.8" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="4.4" rx="2.2" fill="#fff"/>
+        <rect x="3" y="15" width="20" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="14" height="4.4" rx="2.2" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="5" rx="2.5" fill="#fff"/>
+        <rect x="3" y="14.5" width="20" height="5" rx="2.5" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="14" height="5" rx="2.5" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32">
+        <rect x="3" y="6" width="26" height="6" rx="3" fill="#fff"/>
+        <rect x="3" y="15" width="20" height="6" rx="3" fill="#fff" opacity=".62"/>
+        <rect x="3" y="24" width="14" height="6" rx="3" fill="#fff" opacity=".62"/></svg></span>
+      <span class="note">Three bars, decreasing. Plain and safe.</span>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="card">
+    <div class="card-head"><h2>B · Full stop</h2><span class="tag">mark holds the dot</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32">
+        <rect x="3" y="8.6" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="3" y="15.3" width="19" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22" width="11" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <circle cx="20.4" cy="23.7" r="3.3" fill="url(#g)"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32">
+        <rect x="3" y="8.6" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="3" y="15.3" width="19" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22" width="11" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <circle cx="20.4" cy="23.7" r="3.3" fill="url(#g)"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32">
+        <rect x="3" y="8.6" width="26" height="3.6" rx="1.8" fill="#fff"/>
+        <rect x="3" y="15.3" width="19" height="3.6" rx="1.8" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="11" height="3.6" rx="1.8" fill="#fff" opacity=".6"/>
+        <circle cx="20.6" cy="23.8" r="3.4" fill="#fff"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="4.4" rx="2.2" fill="#fff"/>
+        <rect x="3" y="15" width="19" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="11" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <circle cx="21" cy="24.2" r="3.6" fill="#fff"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="5" rx="2.5" fill="#fff"/>
+        <rect x="3" y="14.5" width="19" height="5" rx="2.5" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="10" height="5" rx="2.5" fill="#fff" opacity=".6"/>
+        <circle cx="21" cy="24.5" r="4" fill="#fff"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32">
+        <rect x="3" y="6" width="26" height="6" rx="3" fill="#fff"/>
+        <rect x="3" y="15" width="17" height="6" rx="3" fill="#fff" opacity=".62"/>
+        <circle cx="22" cy="26" r="5" fill="#fff"/></svg></span>
+      <span class="note">The last line ends in the stop — mark and name are one idea.</span>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="card">
+    <div class="card-head"><h2>C · True format</h2><span class="tag">real geometry</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="3.2" rx="1.6" fill="url(#g)"/>
+        <rect x="12.5" y="15" width="7" height="3.2" rx="1.6" fill="url(#g)" opacity=".55"/>
+        <rect x="8" y="22" width="16" height="3.2" rx="1.6" fill="url(#g)" opacity=".4"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="3.2" rx="1.6" fill="url(#g)"/>
+        <rect x="12.5" y="15" width="7" height="3.2" rx="1.6" fill="url(#g)" opacity=".55"/>
+        <rect x="8" y="22" width="16" height="3.2" rx="1.6" fill="url(#g)" opacity=".4"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="3.6" rx="1.8" fill="#fff"/>
+        <rect x="12.5" y="15" width="7" height="3.6" rx="1.8" fill="#fff" opacity=".75"/>
+        <rect x="8" y="22" width="16" height="3.6" rx="1.8" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="4.4" rx="2.2" fill="#fff"/>
+        <rect x="12" y="15" width="8" height="4.4" rx="2.2" fill="#fff" opacity=".75"/>
+        <rect x="8" y="22" width="16" height="4.4" rx="2.2" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="5" rx="2.5" fill="#fff"/>
+        <rect x="12" y="14.5" width="8" height="5" rx="2.5" fill="#fff" opacity=".75"/>
+        <rect x="8" y="22" width="16" height="5" rx="2.5" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32">
+        <rect x="3" y="6" width="26" height="6" rx="3" fill="#fff"/>
+        <rect x="12" y="15" width="8" height="6" rx="3" fill="#fff" opacity=".75"/>
+        <rect x="7" y="24" width="18" height="6" rx="3" fill="#fff" opacity=".62"/></svg></span>
+      <span class="note">Heading, centred cue, indented dialogue — the actual page.</span>
+    </div>
+  </div>
+
+  <!-- D -->
+  <div class="card">
+    <div class="card-head"><h2>D · Framed</h2><span class="tag">screen + lines</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32" fill="none">
+        <rect x="2.2" y="5.6" width="27.6" height="20.8" rx="3.6" stroke="url(#g)" stroke-width="2.2"/>
+        <rect x="7" y="11.6" width="18" height="2.6" rx="1.3" fill="url(#g)"/>
+        <rect x="7" y="17.6" width="11" height="2.6" rx="1.3" fill="url(#g)" opacity=".42"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32" fill="none">
+        <rect x="2.2" y="5.6" width="27.6" height="20.8" rx="3.6" stroke="url(#g)" stroke-width="2.2"/>
+        <rect x="7" y="11.6" width="18" height="2.6" rx="1.3" fill="url(#g)"/>
+        <rect x="7" y="17.6" width="11" height="2.6" rx="1.3" fill="url(#g)" opacity=".42"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32" fill="none">
+        <rect x="2.2" y="5.6" width="27.6" height="20.8" rx="3.6" stroke="#fff" stroke-width="2.4"/>
+        <rect x="7" y="11.6" width="18" height="2.8" rx="1.4" fill="#fff"/>
+        <rect x="7" y="17.6" width="11" height="2.8" rx="1.4" fill="#fff" opacity=".62"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+        <rect x="2.5" y="6" width="27" height="20" rx="3.6" stroke="#fff" stroke-width="3"/>
+        <rect x="8" y="12.5" width="16" height="3.2" rx="1.6" fill="#fff"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32" fill="none">
+        <rect x="2.5" y="6" width="27" height="20" rx="3.6" stroke="#fff" stroke-width="3.8"/>
+        <rect x="9" y="13.5" width="14" height="4" rx="2" fill="#fff"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32" fill="none">
+        <rect x="3" y="6.5" width="26" height="19" rx="3.6" stroke="#fff" stroke-width="4.6"/></svg></span>
+      <span class="note">Both ideas at once — but the busiest, and it empties out by 16px.</span>
+    </div>
+  </div>
+
+  <!-- E -->
+  <div class="card">
+    <div class="card-head"><h2>E · Heavy slug</h2><span class="tag">one loud line</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="6" rx="3" fill="url(#g)"/>
+        <rect x="3" y="16.5" width="20" height="3" rx="1.5" fill="url(#g)" opacity=".38"/>
+        <rect x="3" y="22.5" width="13" height="3" rx="1.5" fill="url(#g)" opacity=".38"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="6" rx="3" fill="url(#g)"/>
+        <rect x="3" y="16.5" width="20" height="3" rx="1.5" fill="url(#g)" opacity=".38"/>
+        <rect x="3" y="22.5" width="13" height="3" rx="1.5" fill="url(#g)" opacity=".38"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="6.4" rx="3.2" fill="#fff"/>
+        <rect x="3" y="16.5" width="20" height="3.2" rx="1.6" fill="#fff" opacity=".58"/>
+        <rect x="3" y="22.5" width="13" height="3.2" rx="1.6" fill="#fff" opacity=".58"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="6.5" width="26" height="7" rx="3.5" fill="#fff"/>
+        <rect x="3" y="16.5" width="20" height="3.6" rx="1.8" fill="#fff" opacity=".58"/>
+        <rect x="3" y="23" width="13" height="3.6" rx="1.8" fill="#fff" opacity=".58"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32">
+        <rect x="3" y="6" width="26" height="8" rx="4" fill="#fff"/>
+        <rect x="3" y="17" width="20" height="4.4" rx="2.2" fill="#fff" opacity=".58"/>
+        <rect x="3" y="24" width="13" height="4.4" rx="2.2" fill="#fff" opacity=".58"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32">
+        <rect x="3" y="5" width="26" height="9" rx="4.5" fill="#fff"/>
+        <rect x="3" y="18" width="20" height="5" rx="2.5" fill="#fff" opacity=".6"/>
+        <rect x="3" y="26" width="13" height="5" rx="2.5" fill="#fff" opacity=".6"/></svg></span>
+      <span class="note">The slug line is the loud one on a real page. Best at 16px.</span>
+    </div>
+  </div>
+
+  <!-- F -->
+  <div class="card">
+    <div class="card-head"><h2>F · Cut ends</h2><span class="tag">square, typographic</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.4" fill="url(#g)"/>
+        <rect x="3" y="15.6" width="20" height="3.4" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22.2" width="14" height="3.4" fill="url(#g)" opacity=".4"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.4" fill="url(#g)"/>
+        <rect x="3" y="15.6" width="20" height="3.4" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22.2" width="14" height="3.4" fill="url(#g)" opacity=".4"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.6" fill="#fff"/>
+        <rect x="3" y="15.6" width="20" height="3.6" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22.2" width="14" height="3.6" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="4.4" fill="#fff"/>
+        <rect x="3" y="15" width="20" height="4.4" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="14" height="4.4" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="5" fill="#fff"/>
+        <rect x="3" y="14.5" width="20" height="5" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="14" height="5" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32">
+        <rect x="3" y="6" width="26" height="6" fill="#fff"/>
+        <rect x="3" y="15" width="20" height="6" fill="#fff" opacity=".62"/>
+        <rect x="3" y="24" width="14" height="6" fill="#fff" opacity=".62"/></svg></span>
+      <span class="note">Same shape, no rounding. Colder, more like set type.</span>
+    </div>
+  </div>
+
+  <!-- G -->
+  <div class="card">
+    <div class="card-head"><h2>G · Two lines</h2><span class="tag">most reduced</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32">
+        <rect x="3" y="11" width="26" height="4" rx="2" fill="url(#g)"/>
+        <rect x="3" y="19.5" width="16" height="4" rx="2" fill="url(#g)" opacity=".4"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32">
+        <rect x="3" y="11" width="26" height="4" rx="2" fill="url(#g)"/>
+        <rect x="3" y="19.5" width="16" height="4" rx="2" fill="url(#g)" opacity=".4"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32">
+        <rect x="3" y="11" width="26" height="4.2" rx="2.1" fill="#fff"/>
+        <rect x="3" y="19.5" width="16" height="4.2" rx="2.1" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="10.5" width="26" height="5" rx="2.5" fill="#fff"/>
+        <rect x="3" y="19.5" width="16" height="5" rx="2.5" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32">
+        <rect x="3" y="10" width="26" height="6" rx="3" fill="#fff"/>
+        <rect x="3" y="20" width="16" height="6" rx="3" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="7" rx="3.5" fill="#fff"/>
+        <rect x="3" y="20" width="16" height="7" rx="3.5" fill="#fff" opacity=".62"/></svg></span>
+      <span class="note">Reads at any size. Also the least specific — could be any app.</span>
+    </div>
+  </div>
+
+  <!-- H -->
+  <div class="card">
+    <div class="card-head"><h2>H · Title card</h2><span class="tag">centred</span></div>
+    <div class="card-body">
+      <div class="big"><svg width="56" height="56" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="7" y="15.6" width="18" height="3.4" rx="1.7" fill="url(#g)" opacity=".42"/>
+        <rect x="11" y="22.2" width="10" height="3.4" rx="1.7" fill="url(#g)" opacity=".42"/>
+      </svg></div>
+      <div class="lock"><svg width="29" height="29" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="7" y="15.6" width="18" height="3.4" rx="1.7" fill="url(#g)" opacity=".42"/>
+        <rect x="11" y="22.2" width="10" height="3.4" rx="1.7" fill="url(#g)" opacity=".42"/>
+      </svg><span class="wm" style="font-size:26px">Screen<span class="dot">.</span></span></div>
+    </div>
+    <div class="card-foot">
+      <span class="tile t44"><svg width="25" height="25" viewBox="0 0 32 32">
+        <rect x="3" y="9" width="26" height="3.6" rx="1.8" fill="#fff"/>
+        <rect x="7" y="15.6" width="18" height="3.6" rx="1.8" fill="#fff" opacity=".6"/>
+        <rect x="11" y="22.2" width="10" height="3.6" rx="1.8" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="4.4" rx="2.2" fill="#fff"/>
+        <rect x="7" y="15" width="18" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <rect x="11" y="22" width="10" height="4.4" rx="2.2" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t20"><svg width="11" height="11" viewBox="0 0 32 32">
+        <rect x="3" y="7" width="26" height="5" rx="2.5" fill="#fff"/>
+        <rect x="7" y="14.5" width="18" height="5" rx="2.5" fill="#fff" opacity=".6"/>
+        <rect x="11" y="22" width="10" height="5" rx="2.5" fill="#fff" opacity=".6"/></svg></span>
+      <span class="tile t16"><svg width="9" height="9" viewBox="0 0 32 32">
+        <rect x="3" y="6" width="26" height="6" rx="3" fill="#fff"/>
+        <rect x="6" y="15" width="20" height="6" rx="3" fill="#fff" opacity=".62"/>
+        <rect x="10" y="24" width="12" height="6" rx="3" fill="#fff" opacity=".62"/></svg></span>
+      <span class="note">Centred, so it reads as a title card rather than a page.</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="rule"></div>
+
+<h3>Lockups — shown on B, but any of them behave the same</h3>
+<div class="lockups">
+  <div class="lock-box"><div class="lock-cap">Horizontal</div>
+    <div class="lock-stage"><div style="display:flex;align-items:center;gap:11px">
+      <svg width="30" height="30" viewBox="0 0 32 32">
+        <rect x="3" y="8.6" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="3" y="15.3" width="19" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22" width="11" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <circle cx="20.4" cy="23.7" r="3.3" fill="url(#g)"/></svg>
+      <span class="wm" style="font-size:27px">Screen<span class="dot">.</span></span></div></div></div>
+
+  <div class="lock-box"><div class="lock-cap">Stacked</div>
+    <div class="lock-stage"><div class="stack">
+      <svg width="38" height="38" viewBox="0 0 32 32">
+        <rect x="3" y="8.6" width="26" height="3.4" rx="1.7" fill="url(#g)"/>
+        <rect x="3" y="15.3" width="19" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <rect x="3" y="22" width="11" height="3.4" rx="1.7" fill="url(#g)" opacity=".4"/>
+        <circle cx="20.4" cy="23.7" r="3.3" fill="url(#g)"/></svg>
+      <span class="wm" style="font-size:22px">Screen<span class="dot">.</span></span></div></div></div>
+
+  <div class="lock-box"><div class="lock-cap">One colour</div>
+    <div class="lock-stage"><div style="display:flex;align-items:center;gap:11px">
+      <svg width="30" height="30" viewBox="0 0 32 32">
+        <rect x="3" y="8.6" width="26" height="3.4" rx="1.7" fill="#26241f"/>
+        <rect x="3" y="15.3" width="19" height="3.4" rx="1.7" fill="#26241f" opacity=".4"/>
+        <rect x="3" y="22" width="11" height="3.4" rx="1.7" fill="#26241f" opacity=".4"/>
+        <circle cx="20.4" cy="23.7" r="3.3" fill="#26241f"/></svg>
+      <span class="wm mono" style="font-size:27px">Screen<span class="dot">.</span></span></div></div></div>
+
+  <div class="lock-box"><div class="lock-cap">On dark</div>
+    <div class="lock-stage dark"><div style="display:flex;align-items:center;gap:11px">
+      <svg width="30" height="30" viewBox="0 0 32 32">
+        <rect x="3" y="8.6" width="26" height="3.4" rx="1.7" fill="#fff"/>
+        <rect x="3" y="15.3" width="19" height="3.4" rx="1.7" fill="#fff" opacity=".5"/>
+        <rect x="3" y="22" width="11" height="3.4" rx="1.7" fill="#fff" opacity=".5"/>
+        <circle cx="20.4" cy="23.7" r="3.3" fill="#fff"/></svg>
+      <span class="wm inv" style="font-size:27px">Screen<span class="dot">.</span></span></div></div></div>
+
+  <div class="lock-box"><div class="lock-cap">On the gradient</div>
+    <div class="lock-stage grad"><span class="wm inv" style="font-size:27px">Screen<span class="dot">.</span></span></div></div>
+
+  <div class="lock-box"><div class="lock-cap">On the greeting band</div>
+    <div class="lock-stage hero"><span class="wm" style="font-size:27px">Screen<span class="dot">.</span></span></div></div>
+</div>
+
+<h3>In place</h3>
+<div class="situ">
+  <div class="situ-box"><div class="situ-cap">Library rail</div>
+    <div class="rail-demo">
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="4.4" rx="2.2" fill="#fff"/>
+        <rect x="3" y="15" width="19" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="11" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <circle cx="21" cy="24.2" r="3.6" fill="#fff"/></svg></span>
+      <span class="wm" style="font-size:16px">Screen<span class="dot">.</span></span></div></div>
+  <div class="situ-box"><div class="situ-cap">Project toolbar</div>
+    <div class="tab-demo">
+      <span class="tile t28"><svg width="16" height="16" viewBox="0 0 32 32">
+        <rect x="3" y="8" width="26" height="4.4" rx="2.2" fill="#fff"/>
+        <rect x="3" y="15" width="19" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <rect x="3" y="22" width="11" height="4.4" rx="2.2" fill="#fff" opacity=".6"/>
+        <circle cx="21" cy="24.2" r="3.6" fill="#fff"/></svg></span>
+      <span class="tabs"><span class="tb">Notes</span><span class="tb on">Beat Board</span>
+        <span class="tb">Outline</span><span class="tb">Script</span></span></div></div>
+</div>
+
+<div class="tip">
+  <b>How they differ, in one line each</b>
+  <ul>
+    <li><b>B is the one I'd back.</b> The last line stops with a dot, so the mark spells the
+      name — and it's the only one where mark and wordmark say the same thing twice.</li>
+    <li><b>C is the most knowing.</b> Heading, centred character cue, indented dialogue: a
+      screenwriter clocks it instantly. Nobody else will, which may be the point.</li>
+    <li><b>E survives smallest</b> — the heavy top bar is still legible at 16px, where A, C
+      and H all start to blur into three grey smears.</li>
+    <li><b>D is the busiest.</b> Frame plus lines is two ideas fighting; by 16px the lines are
+      gone and it's just concept 2 again.</li>
+    <li><b>G reads anywhere but says nothing</b> — it could be a to-do app, a notes app, or a
+      menu button.</li>
+  </ul>
+</div>
+</div>
+</body>
+</html>

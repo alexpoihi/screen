@@ -1,0 +1,424 @@
+/* dashboard.js — the project library: create, search, open, rename, duplicate
+   and delete scripts. */
+(function (global) {
+  'use strict';
+
+  var SW = global.SW;
+  var Store = SW.store;
+  var D = SW.dashboard = {};
+
+  var root = null;
+  var grid = null;
+  var searchInput = null;
+  var countLabel = null;
+  var newMenu = null;      /* the New Script / Upload File drop-down */
+  var newButton = null;
+  var folderBar = null;    /* where the scripts are being kept */
+  var listBar = null;      /* "Your scripts" and the cards/list switch */
+  var listTitle = null;
+  var emptyButton = null;  /* Empty Trash, only on the trash shelf */
+  var trashLabel = null;
+  var hero = null;         /* the greeting band — home only */
+  var callbacks = {};
+  var query = '';
+
+  function escapeHtml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* "2 hours ago", "Yesterday", "12 Mar 2026" */
+  function relativeTime(stamp) {
+    if (!stamp) return '';
+    var diff = Date.now() - stamp;
+    var minute = 60000, hour = 3600000, day = 86400000;
+    if (diff < minute) return 'Just now';
+    if (diff < hour) {
+      var m = Math.floor(diff / minute);
+      return m + (m === 1 ? ' minute ago' : ' minutes ago');
+    }
+    if (diff < day) {
+      var h = Math.floor(diff / hour);
+      return h + (h === 1 ? ' hour ago' : ' hours ago');
+    }
+    if (diff < day * 2) return 'Yesterday';
+    if (diff < day * 7) return Math.floor(diff / day) + ' days ago';
+    return new Date(stamp).toLocaleDateString(undefined, {
+      day: 'numeric', month: 'short', year: 'numeric'
+    });
+  }
+
+  /* Every script gets a colour of its own, so a shelf of them can be told
+     apart before any of the titles are read. The hues are a fixed set rather
+     than the whole wheel: any two scripts differ, but nothing clashes. */
+  var HUES = [214, 266, 320, 8, 32, 96, 158, 190];
+
+  function hueOf(id) {
+    var sum = 0;
+    for (var i = 0; i < id.length; i++) sum = (sum * 31 + id.charCodeAt(i)) % 100000;
+    return HUES[sum % HUES.length];
+  }
+
+  /* The three things you can do to a script, drawn rather than spelled out:
+     an I-beam for renaming, two sheets for copying, a bin for deleting. They
+     are one line each at 16px, so they stay legible next to 10px type. */
+  var ICONS = {
+    rename: '<path d="M8 3.4v9.2M5.8 3.4h4.4M5.8 12.6h4.4"/>',
+    duplicate: '<rect x="5.8" y="5.8" width="7.7" height="7.7" rx="1.6"/>' +
+               '<path d="M10.4 3.2H4a1.3 1.3 0 0 0-1.3 1.3v6.4"/>',
+    trash: '<path d="M3.2 4.6h9.6M6.4 4.6V3.2a.9.9 0 0 1 .9-.9h1.4a.9.9 0 0 1 .9.9v1.4"/>' +
+           '<path d="M4.6 4.6l.5 8a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.5-8"/>'
+  };
+
+  function actionButton(act, label, paths, danger) {
+    return '<button type="button" class="icon-button' + (danger ? ' is-danger' : '') + '" ' +
+              'data-act="' + act + '" title="' + label + '" aria-label="' + label + '">' +
+             '<svg class="act-icon" viewBox="0 0 16 16" aria-hidden="true" ' +
+                  'focusable="false">' + paths + '</svg>' +
+           '</button>';
+  }
+
+  /* One card shape for both shelves. In the trash there is nothing to open —
+     the only two things left to do with a script are bring it back or lose it
+     — so the face of the card stops being a button. */
+  function card(project, inTrash) {
+    var title = (project.title || '').trim() || 'Untitled';
+    var author = (project.author || '').trim();
+    var when = inTrash
+      ? 'Deleted ' + relativeTime(project.trashedAt).toLowerCase()
+      : relativeTime(project.updatedAt);
+
+    var face = '' +
+      '<span class="project-sheet" aria-hidden="true">' +
+        '<span class="project-sheet-line is-heading"></span>' +
+        '<span class="project-sheet-line"></span>' +
+        '<span class="project-sheet-line is-short"></span>' +
+        '<span class="project-sheet-line is-dialogue"></span>' +
+        '<span class="project-sheet-line is-dialogue"></span>' +
+      '</span>' +
+      '<span class="project-body">' +
+        '<span class="project-title">' + escapeHtml(title) + '</span>' +
+        '<span class="project-author">' + escapeHtml(author || '—') + '</span>' +
+        '<span class="project-stats">' +
+          '<span>' + project.pages + (project.pages === 1 ? ' pg' : ' pgs') + '</span>' +
+          '<span>' + project.scenes + (project.scenes === 1 ? ' scene' : ' scenes') + '</span>' +
+          (project.beats ? '<span>' + project.beats + ' beats</span>' : '') +
+        '</span>' +
+        '<span class="project-when">' + escapeHtml(when) + '</span>' +
+      '</span>';
+
+    var actions = inTrash
+      ? '<button type="button" class="icon-button" data-act="untrash" ' +
+                'title="Put this script back in the library">Put Back</button>' +
+        '<button type="button" class="icon-button is-danger" data-act="purge" ' +
+                'title="Delete this script for good">Delete Forever</button>'
+      : actionButton('rename', 'Rename', ICONS.rename) +
+        actionButton('duplicate', 'Duplicate', ICONS.duplicate) +
+        actionButton('delete', 'Move to the trash', ICONS.trash, true);
+
+    return '' +
+      '<article class="project-card' + (inTrash ? ' is-trashed' : '') + '"' +
+              ' data-id="' + escapeHtml(project.id) + '"' +
+              ' style="--card-hue: ' + hueOf(String(project.id)) + '">' +
+        (inTrash
+          ? '<div class="project-open is-static">' + face + '</div>'
+          : '<button type="button" class="project-open" data-act="open" ' +
+                    'aria-label="Open ' + escapeHtml(title) + '">' + face + '</button>') +
+        '<div class="project-actions">' + actions + '</div>' +
+      '</article>';
+  }
+
+  /* --- Cards or a list --------------------------------------------------------
+     The same cards either way — only the grid changes shape — so the choice is
+     a class on the container and nothing has to be re-rendered to switch. */
+
+  var MODE_KEY = 'sw:library-view';
+  var mode = 'grid';
+
+  function loadMode() {
+    try {
+      var saved = global.localStorage.getItem(MODE_KEY);
+      if (saved === 'rows' || saved === 'grid') mode = saved;
+    } catch (e) { /* private browsing: the default is fine */ }
+  }
+
+  function applyMode() {
+    if (grid) grid.classList.toggle('is-rows', mode === 'rows');
+    if (!root) return;
+    var buttons = root.querySelectorAll('[data-act="view-grid"], [data-act="view-rows"]');
+    for (var i = 0; i < buttons.length; i++) {
+      var wants = buttons[i].getAttribute('data-act') === 'view-rows' ? 'rows' : 'grid';
+      buttons[i].setAttribute('aria-pressed', String(wants === mode));
+    }
+  }
+
+  function setMode(next) {
+    if (next === mode) return;
+    mode = next;
+    try { global.localStorage.setItem(MODE_KEY, mode); } catch (e) { /* no matter */ }
+    applyMode();
+  }
+
+  /* --- The two shelves ---------------------------------------------------------
+     Home and Trash are the same panel showing a different list, so switching
+     between them is a re-render rather than a route. */
+
+  var section = 'home';
+
+  function matches(project) {
+    var q = (query || '').trim().toLowerCase();
+    if (!q) return true;
+    var hay = ((project.title || 'untitled') + ' ' + (project.author || '')).toLowerCase();
+    return q.split(/\s+/).every(function (term) { return hay.indexOf(term) !== -1; });
+  }
+
+  function applySection() {
+    if (hero) hero.hidden = section !== 'home';
+    if (listTitle) listTitle.textContent = section === 'trash' ? 'Trash' : 'Your scripts';
+    if (!root) return;
+
+    var items = root.querySelectorAll('[data-act="go-home"], [data-act="go-trash"]');
+    for (var i = 0; i < items.length; i++) {
+      var wants = items[i].getAttribute('data-act') === 'go-trash' ? 'trash' : 'home';
+      items[i].classList.toggle('is-current', wants === section);
+      if (wants === section) items[i].setAttribute('aria-current', 'page');
+      else items[i].removeAttribute('aria-current');
+    }
+  }
+
+  D.section = function () { return section; };
+
+  D.setSection = function (next) {
+    if (next !== 'trash') next = 'home';
+    if (next === section) return;
+    section = next;
+    /* A search typed on one shelf has nothing to say about the other. */
+    D.clearSearch();
+    applySection();
+    D.render();
+  };
+
+  function renderTrash() {
+    var all = Store.listTrash();
+    var shown = all.filter(matches);
+
+    if (listBar) listBar.hidden = false;
+    if (emptyButton) emptyButton.hidden = !all.length;
+
+    if (!all.length) {
+      grid.innerHTML =
+        '<div class="dashboard-empty">' +
+          '<h2>The trash is empty</h2>' +
+          '<p>Scripts you delete wait here until you empty it, so a change of ' +
+            'mind costs nothing.</p>' +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = shown.length
+      ? shown.map(function (p) { return card(p, true); }).join('')
+      : '<div class="dashboard-empty"><h2>Nothing matches “' +
+          escapeHtml(query) + '”</h2><p>Try a different title or author.</p></div>';
+  }
+
+  function renderHome() {
+    var all = Store.list();
+    var shown = Store.search(query);
+
+    /* Nothing to list means nothing to head or to switch the shape of. */
+    if (listBar) listBar.hidden = !all.length;
+    if (emptyButton) emptyButton.hidden = true;
+
+    if (!all.length) {
+      grid.innerHTML =
+        '<div class="dashboard-empty">' +
+          '<h2>No scripts yet</h2>' +
+          '<p>Start one and it lives in this browser — no account, nothing to sign in to.</p>' +
+          '<button type="button" class="primary" data-act="new-first">New Project</button>' +
+          '<p class="dashboard-empty-alt">Already written somewhere else? ' +
+            '<button type="button" class="link-button" data-act="upload">Upload a file</button> ' +
+            'or <button type="button" class="link-button" data-act="restore">restore a backup</button>.</p>' +
+        '</div>';
+      return;
+    }
+
+    if (!shown.length) {
+      grid.innerHTML = '<div class="dashboard-empty"><h2>Nothing matches “' +
+        escapeHtml(query) + '”</h2><p>Try a different title or author.</p></div>';
+      return;
+    }
+
+    grid.innerHTML = shown.map(function (p) { return card(p, false); }).join('');
+  }
+
+  /* The rail has room for a number, not a sentence. */
+  function renderTallies() {
+    var all = Store.list();
+    var shown = Store.search(query);
+    if (countLabel) {
+      countLabel.textContent = !all.length ? ''
+        : (section === 'home' && shown.length !== all.length)
+          ? shown.length + '/' + all.length
+          : String(all.length);
+    }
+    if (trashLabel) {
+      var trashed = Store.listTrash().length;
+      trashLabel.textContent = trashed ? String(trashed) : '';
+    }
+  }
+
+  D.render = function () {
+    if (section === 'trash') renderTrash();
+    else renderHome();
+    renderTallies();
+  };
+
+  /* --- Where the scripts are kept ---------------------------------------------
+     A quiet strip in the head. It says what is true right now and offers the
+     one thing worth doing about it — never more than one button. */
+
+  D.renderFolder = function (info) {
+    if (!folderBar) return;
+
+    if (!info || info.state === 'unsupported') {
+      folderBar.hidden = true;
+      return;
+    }
+    folderBar.hidden = false;
+
+    var html;
+    if (info.state === 'on') {
+      html = '<span class="folder-dot is-on" aria-hidden="true"></span>' +
+        '<span class="folder-where">Saving to <strong>' + escapeHtml(info.name) + '</strong></span>' +
+        '<button type="button" class="link-button" data-act="folder-change" ' +
+                'title="Keep the scripts somewhere else, or stop using a folder">Change…</button>';
+    } else if (info.state === 'blocked') {
+      html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
+        '<button type="button" class="link-button" data-act="folder-reconnect">' +
+          'Reconnect “' + escapeHtml(info.detail || 'your folder') + '”</button>';
+    } else if (info.state === 'asking') {
+      html = '<span class="folder-dot" aria-hidden="true"></span>' +
+        '<span class="folder-where">Waiting for the folder…</span>';
+    } else if (info.state === 'error') {
+      html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
+        '<span class="folder-where">Folder trouble: ' + escapeHtml(info.detail) + '</span>' +
+        '<button type="button" class="link-button" data-act="folder-connect">Choose again…</button>';
+    } else {
+      html = '<button type="button" class="link-button" data-act="folder-connect" ' +
+                'title="Keep every script as a file in a folder you can see in Finder">' +
+             'Save my scripts to a folder…</button>';
+    }
+    folderBar.innerHTML = html;
+  };
+
+  /* --- The New Script menu ---------------------------------------------------- */
+
+  function toggleNewMenu(force) {
+    if (!newMenu || !newButton) return;
+    var open = force != null ? force : newMenu.hidden;
+    newMenu.hidden = !open;
+    newButton.setAttribute('aria-expanded', String(open));
+  }
+
+  function closeNewMenu() {
+    toggleNewMenu(false);
+  }
+
+  D.init = function (options) {
+    root = options.root;
+    grid = options.grid;
+    searchInput = options.search;
+    countLabel = options.count;
+    callbacks = options;
+
+    newMenu = options.newMenu || null;
+    newButton = root.querySelector('[data-act="new-menu"]');
+    folderBar = options.folderBar || null;
+    trashLabel = options.trashCount || null;
+    listBar = root.querySelector('.dash-listbar');
+    listTitle = root.querySelector('#list-title');
+    emptyButton = root.querySelector('[data-act="empty-trash"]');
+    hero = root.querySelector('#dash-hero');
+
+    loadMode();
+    applyMode();
+    applySection();
+
+    /* Anywhere outside the library — or Escape — puts the menu away. */
+    document.addEventListener('click', function (e) {
+      if (!newMenu || newMenu.hidden) return;
+      if (root.contains(e.target)) return;
+      closeNewMenu();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeNewMenu();
+    });
+
+    searchInput.addEventListener('input', function () {
+      query = searchInput.value;
+      D.render();
+    });
+
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        query = '';
+        D.render();
+      }
+    });
+
+    root.addEventListener('click', function (e) {
+      var button = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!button) { closeNewMenu(); return; }
+      var act = button.getAttribute('data-act');
+
+      /* A script starts either from nothing or from a file, so the button is
+         a short menu of the two. */
+      if (act === 'new-menu') { toggleNewMenu(); return; }
+      closeNewMenu();
+
+      if (act === 'new' || act === 'new-first') {
+        callbacks.onCreate();
+        return;
+      }
+
+      if (act === 'view-grid') { setMode('grid'); return; }
+      if (act === 'view-rows') { setMode('rows'); return; }
+      if (act === 'go-home') { D.setSection('home'); return; }
+      if (act === 'go-trash') { D.setSection('trash'); return; }
+
+      /* Library-wide, so they run before any card is looked for. */
+      if (act === 'empty-trash') { callbacks.onEmptyTrash(); return; }
+      if (act === 'backup') { callbacks.onBackup(); return; }
+      if (act === 'restore') { callbacks.onRestore(); return; }
+      if (act === 'upload') { callbacks.onUpload(); return; }
+      if (act === 'folder-connect') { callbacks.onFolderConnect(); return; }
+      if (act === 'folder-reconnect') { callbacks.onFolderReconnect(); return; }
+      if (act === 'folder-change') { callbacks.onFolderChange(); return; }
+
+      var cardEl = button.closest('.project-card');
+      if (!cardEl) return;
+      var id = cardEl.getAttribute('data-id');
+
+      if (act === 'open') callbacks.onOpen(id);
+      else if (act === 'rename') callbacks.onRename(id);
+      else if (act === 'duplicate') callbacks.onDuplicate(id);
+      else if (act === 'delete') callbacks.onDelete(id);
+      else if (act === 'untrash') callbacks.onUntrash(id);
+      else if (act === 'purge') callbacks.onPurge(id);
+    });
+  };
+
+  D.focusSearch = function () {
+    if (searchInput) searchInput.focus();
+  };
+
+  D.clearSearch = function () {
+    query = '';
+    if (searchInput) searchInput.value = '';
+  };
+})(window);

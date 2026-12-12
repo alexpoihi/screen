@@ -1,0 +1,22 @@
+# Cloudflare Pages response headers.
+#
+# The shell must never be served from a stale cache. The app already does its
+# own offline caching in sw.js, and a service worker that updates a day late is
+# worse than no service worker at all — so the worker and the page that
+# registers it always revalidate. Everything else carries a ?v= number that
+# changes when the file does, so the default (revalidate against the ETag) is
+# already right for it.
+
+/
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/index.html
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.json
+  Cache-Control: no-cache

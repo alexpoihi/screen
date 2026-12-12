@@ -1,0 +1,414 @@
+/* ---------------------------------------------------------------------------
+   screenplay.css — pure formatting. Industry-standard US Letter screenplay
+   layout. This file is shared by the on-screen editor and by print/PDF export,
+   so it must not contain any application chrome.
+
+   Page:    8.5in x 11in
+   Margins: 1in top / 1in bottom / 1in right / 1.5in left (binding)
+   Text column: 6in wide  (8.5 - 1.5 - 1)
+   Font:    12pt Courier => 10 characters per inch, 6 lines per inch
+   --------------------------------------------------------------------------- */
+
+:root {
+  --page-width: 8.5in;
+  --page-height: 11in;
+  --margin-top: 1in;
+  --margin-bottom: 1in;
+  --margin-right: 1in;
+  --margin-left: 1.5in;
+
+  --text-width: 6in;        /* action / scene heading / transition column */
+  --page-content-height: 9in;
+
+  --font-stack: "Courier Prime", "Courier New", Courier, monospace;
+  --font-size: 12pt;
+  --line-height: 12pt;      /* exactly 6 lines per inch */
+  --blank-line: 12pt;
+
+  /* Offsets are measured from the 1.5in left margin, i.e. subtract 1.5in from
+     the classic "distance from the left page edge" figures. */
+  --indent-character: 2.2in;      /* 3.7in from page edge */
+  --indent-parenthetical: 1.6in;  /* 3.1in from page edge */
+  --indent-dialogue: 1.0in;       /* 2.5in from page edge */
+
+  --width-character: 3.8in;
+  --width-parenthetical: 2.0in;
+  --width-dialogue: 3.5in;
+}
+
+.script {
+  font-family: var(--font-stack);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  width: var(--text-width);
+  color: #111;
+  -webkit-font-smoothing: antialiased;
+  font-variant-ligatures: none;
+  font-kerning: none;
+  tab-size: 4;
+}
+
+.script .el {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  min-height: var(--line-height);
+  margin: 0;
+  padding: 0;
+  outline: none;
+  orphans: 2;
+  widows: 2;
+}
+
+.script .el:first-child { margin-top: 0 !important; }
+
+/* --- Scene Heading -------------------------------------------------------- */
+.script .el[data-type="scene_heading"] {
+  margin-top: calc(var(--blank-line) * 2);
+  margin-left: 0;
+  width: var(--text-width);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+/* --- Action --------------------------------------------------------------- */
+.script .el[data-type="action"] {
+  margin-top: var(--blank-line);
+  margin-left: 0;
+  width: var(--text-width);
+  text-align: left;
+}
+
+/* --- Character ------------------------------------------------------------ */
+.script .el[data-type="character"] {
+  margin-top: var(--blank-line);
+  margin-left: var(--indent-character);
+  width: var(--width-character);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+/* --- Parenthetical -------------------------------------------------------- */
+.script .el[data-type="parenthetical"] {
+  margin-top: 0;
+  margin-left: var(--indent-parenthetical);
+  width: var(--width-parenthetical);
+  text-align: left;
+}
+
+/* --- Dialogue ------------------------------------------------------------- */
+.script .el[data-type="dialogue"] {
+  margin-top: 0;
+  margin-left: var(--indent-dialogue);
+  width: var(--width-dialogue);
+  text-align: left;
+}
+
+/* --- Transition ----------------------------------------------------------- */
+.script .el[data-type="transition"] {
+  margin-top: var(--blank-line);
+  margin-left: 0;
+  width: var(--text-width);
+  text-transform: uppercase;
+  text-align: right;
+}
+
+/* --- General -------------------------------------------------------------- */
+/* Free-form paragraph: the full column, no capitalisation of its own. */
+.script .el[data-type="general"] {
+  margin-top: var(--blank-line);
+  margin-left: 0;
+  width: var(--text-width);
+  text-align: left;
+}
+
+/* --- Shot ----------------------------------------------------------------- */
+.script .el[data-type="shot"] {
+  margin-top: var(--blank-line);
+  margin-left: 0;
+  width: var(--text-width);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+/* --- Cast List ------------------------------------------------------------ */
+.script .el[data-type="cast_list"] {
+  margin-top: var(--blank-line);
+  margin-left: 0;
+  width: var(--text-width);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+/* --- Act and sequence breaks ---------------------------------------------- */
+/* Centred in the text column, the way act breaks are set in TV scripts. */
+.script .el[data-type="new_act"],
+.script .el[data-type="end_of_act"] {
+  margin-top: calc(var(--blank-line) * 2);
+  margin-left: 0;
+  width: var(--text-width);
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: underline;
+}
+
+.script .el[data-type="sequence"] {
+  margin-top: calc(var(--blank-line) * 2);
+  margin-left: 0;
+  width: var(--text-width);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* --- Outline, summary and notes ------------------------------------------- */
+/* Working notes. On screen they sit in the margin colour; they are removed
+   from the printed script, the PDF and the page count entirely. */
+.script .el[data-type="summary"],
+.script .el[data-type="outline_1"],
+.script .el[data-type="outline_2"],
+.script .el[data-type="outline_3"],
+.script .el[data-type="note"] {
+  width: var(--text-width);
+  text-align: left;
+  color: #6b6257;
+}
+
+.script .el[data-type="outline_1"] {
+  margin-top: calc(var(--blank-line) * 2);
+  margin-left: 0;
+  font-weight: bold;
+  color: #4a5f7a;
+}
+
+.script .el[data-type="outline_2"] {
+  margin-top: var(--blank-line);
+  margin-left: 0.5in;
+  width: calc(var(--text-width) - 0.5in);
+  color: #4a5f7a;
+}
+
+.script .el[data-type="outline_3"] {
+  margin-top: 0;
+  margin-left: 1in;
+  width: calc(var(--text-width) - 1in);
+  color: #4a5f7a;
+}
+
+.script .el[data-type="summary"] {
+  margin-top: var(--blank-line);
+  margin-left: 0.5in;
+  width: calc(var(--text-width) - 0.5in);
+  font-style: italic;
+}
+
+.script .el[data-type="note"] {
+  margin-top: var(--blank-line);
+  margin-left: 0;
+  padding: 0 0.08in;
+  background: #fff6d6;
+  border-left: 3px solid #e0c56b;
+}
+
+/* --- Where one page ends and the next begins ---------------------------------
+   The script is one continuous column of text, so a page break is made by
+   opening a gap in it: whatever is left of the page being closed, its bottom
+   margin, a little daylight, then the top margin of the next. How much that
+   comes to depends on how full the page was, so the editor measures it and sets
+   it on the element itself; the sheets are then drawn over the top (.page-gap
+   in app.css).
+   --------------------------------------------------------------------------- */
+
+/* A cue picked up again after action in the same scene. Drawn rather than
+   typed, so the writer's own text is left alone. */
+.script .el[data-type="character"][data-contd]::after {
+  content: " (CONT'D)";
+}
+
+/* Placeholder for an empty element, so the caret has somewhere to sit. */
+.script .el:empty::before,
+.script .el.is-empty::before {
+  content: attr(data-placeholder);
+  color: #b9b3a7;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Title page — its own sheet ahead of the script, unnumbered, and not counted
+   towards the script's page total.
+   --------------------------------------------------------------------------- */
+
+.title-page {
+  font-family: var(--font-stack);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  color: #111;
+  position: relative;
+  /* Same column as the script, so the title centres over the text block and
+     the sheet does not stretch wider than the page when printing. */
+  width: var(--text-width);
+  height: var(--page-content-height);
+  display: flex;
+  flex-direction: column;
+}
+
+.title-page[hidden] { display: none; }
+
+.title-page-centre {
+  /* The title block sits a little above the middle of the page. */
+  margin-top: 3in;
+  text-align: center;
+  position: relative;   /* anchors the ghost that puts a deleted line back */
+}
+
+.title-page-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5in;
+}
+
+.title-page .tp-field {
+  white-space: pre-wrap;
+  outline: none;
+  min-height: var(--line-height);
+  min-width: 1in;
+}
+
+.title-page .tp-title {
+  text-transform: uppercase;
+  text-decoration: underline;
+}
+
+/* Sits directly under the title, plain against the title's underline. Empty on
+   a feature, where it collapses to nothing on the printed page. */
+.title-page .tp-episode { margin-top: var(--blank-line); }
+.title-page .tp-episode[hidden] { display: none; }
+
+/* Offered only once the episode line has been deleted, and only on screen.
+   Taken out of the flow and sat at the place the line would have been, so a
+   sheet without an episode line is spaced exactly as though the line had never
+   existed. It surfaces when the title block is under the pointer. */
+.title-page .tp-add-episode {
+  position: absolute;
+  /* Its own place in the flow is the start of the empty line, so it is pulled
+     back over its own width to sit centred under the title. */
+  transform: translateX(-50%);
+  margin-top: 3px;
+  padding: 1px 7px;
+  font: 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #8a8378;
+  background: var(--paper, #fff);
+  border: 1px dashed #cdc6b8;
+  border-radius: 3px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+
+.title-page-centre:hover .tp-add-episode {
+  opacity: 0.75;
+  pointer-events: auto;
+}
+
+.title-page .tp-add-episode:hover { opacity: 1; }
+.title-page .tp-add-episode[hidden] { display: none; }
+
+.title-page .tp-credit { margin-top: calc(var(--blank-line) * 2); }
+.title-page .tp-author { margin-top: var(--blank-line); }
+.title-page .tp-source { margin-top: calc(var(--blank-line) * 2); }
+
+.title-page .tp-contact { text-align: left; }
+.title-page .tp-draft { text-align: right; }
+
+.title-page .tp-field.is-empty::before {
+  content: attr(data-placeholder);
+  color: #c3bdb1;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Print / PDF — the @page rule supplies the margins, so the on-screen paper
+   padding is removed and the browser paginates the continuous text column.
+   --------------------------------------------------------------------------- */
+@media print {
+  /* Custom properties do not resolve inside @page — these must be literals. */
+  @page {
+    size: 8.5in 11in;
+    margin: 1in 1in 1in 1.5in;
+  }
+
+  html, body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .toolbar,
+  .statusbar,
+  .storybar,
+  .navigator,
+  .elements-hud,
+  .page-guides { display: none !important; }
+
+  /* Outline, summary and notes are working material — never printed. */
+  .script .el[data-type="summary"],
+  .script .el[data-type="outline_1"],
+  .script .el[data-type="outline_2"],
+  .script .el[data-type="outline_3"],
+  .script .el[data-type="note"] { display: none !important; }
+
+  /* The title page takes a sheet of its own. */
+  .title-page {
+    height: auto;
+    min-height: var(--page-content-height);
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .title-page .tp-field.is-empty::before { content: none; }
+
+  /* An unused episode line leaves no gap under the title, and a deleted one is
+     not there to leave one. */
+  .title-page .tp-episode.is-empty { display: none; }
+  .title-page .tp-add-episode { display: none !important; }
+
+  /* On paper the margins come from @page, so the gap that holds the sheets
+     apart on screen is closed — but the break itself is kept, so the printed
+     pages fall exactly where the page view says they do. */
+  .script .el.page-start {
+    margin-top: 0 !important;
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .stage { overflow: visible !important; padding: 0 !important; display: block !important; }
+
+  .paper-wrap { transform: none !important; margin: 0 !important; }
+
+  .paper {
+    width: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+
+  .script {
+    width: var(--text-width);
+    color: #000;
+  }
+
+  /* Basic widow/orphan control: never strand a character cue or a
+     parenthetical at the foot of a page away from its dialogue. */
+  .script .el[data-type="character"] { break-after: avoid; page-break-after: avoid; }
+  .script .el[data-type="parenthetical"] { break-before: avoid; break-after: avoid; page-break-before: avoid; page-break-after: avoid; }
+  .script .el[data-type="dialogue"] { break-before: avoid; page-break-before: avoid; }
+  .script .el[data-type="scene_heading"] { break-after: avoid; page-break-after: avoid; }
+
+  .script .el:empty::before,
+  .script .el.is-empty::before { content: none; }
+}

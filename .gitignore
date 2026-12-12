@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Local dev-server config: absolute paths to this machine only.
+.claude/launch.json
+
+# Never needed here, but cheap insurance.
+node_modules/
+*.log

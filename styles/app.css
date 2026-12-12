@@ -1,0 +1,1463 @@
+/* app.css — application chrome only. All screenplay formatting lives in
+   screenplay.css so that print/PDF export reuses exactly the same rules.
+   Colours come from theme.css. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Views are absolutely positioned siblings that fill the window. */
+  position: relative;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- Toolbar -------------------------------------------------------------- */
+.toolbar,
+.statusbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  background: var(--topbar);
+  border-bottom: 1px solid var(--topbar-line);
+  user-select: none;
+}
+
+/* The project's top bar is white, like the library's panel: the one piece of
+   colour on it is the live tab. `relative` is what lets the title sit dead
+   centre of the window rather than wherever the two groups leave room. */
+.toolbar {
+  position: relative;
+  height: 46px;
+  background: var(--raised);
+  border-bottom: 1px solid var(--rail-line);
+}
+
+.statusbar {
+  height: 28px;
+  border-bottom: 0;
+  border-top: 1px solid var(--topbar-line);
+  font-size: 12px;
+  color: var(--text-dim);
+  justify-content: space-between;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-group.right { margin-left: auto; }
+
+/* The tabs are the navigation and never give up room: the title yields first. */
+.view-tabs { flex: 0 0 auto; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover { background: var(--surface); border-color: var(--text-faint); }
+button:active { background: var(--surface-3); }
+
+/* Toggle buttons carry an icon over a label, like the reference toolbar. */
+.toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.1;
+  padding: 3px 10px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.toggle .toggle-icon { font-size: 13px; color: var(--text-dim); }
+.toggle .toggle-label { font-size: 10px; letter-spacing: 0.02em; color: var(--text-dim); }
+.toggle:hover { background: var(--raised); border-color: var(--line); }
+
+.toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.toggle[aria-pressed="true"] .toggle-label,
+.toggle[aria-pressed="true"] .toggle-icon { color: var(--accent-text); }
+
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 4px 6px;
+}
+
+input[type="text"] {
+  font: inherit;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 5px 8px;
+  text-align: center;
+}
+
+input[type="text"]:hover { border-color: var(--text-faint); }
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* The title and author say which script this is, so they hold the middle of the
+   bar in a panel of their own — the same tray the view tabs sit in, mirrored
+   across the centre, which gives the toolbar two feet to stand on.
+
+   They are taken out of the flex row and pinned to the centre of the window.
+   In the row their width depended on what was left over, and the right-hand
+   group changes between views (the Title Page and Navigator toggles belong to
+   the Script), so the box used to resize as you moved between tabs. Centred
+   absolutely at a fixed width, it is identical on every view. */
+.toolbar-group.titles {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0;
+  width: 340px;
+  padding: 3px;
+  background: var(--rail);
+  border: 1px solid var(--rail-line);
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.toolbar-group.titles input[type="text"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 4px 9px;
+}
+
+/* Lifting off the tray is what says "this is a field you can type in". */
+.toolbar-group.titles input[type="text"]:hover {
+  background: var(--raised);
+  border-color: var(--rail-line);
+}
+
+.toolbar-group.titles input[type="text"]:focus {
+  background: var(--raised);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* Set centred in their halves: the tray is a fixed width whatever the script
+   is called, and text ranged left leaves the name adrift in it. */
+#doc-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 650;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--text);
+}
+
+#doc-author {
+  flex: 0 0 132px;
+  width: 132px;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+/* One hairline between the two, and only while they are at rest. */
+#doc-author { border-left: 1px solid var(--line-strong) !important; }
+#doc-author:hover,
+#doc-author:focus { border-left-color: transparent !important; }
+
+/* Only the empty state stays quiet — a script with a name should read as one. */
+.toolbar-group.titles input::placeholder {
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.icon-button {
+  background: transparent;
+  border: 0;
+  padding: 2px 6px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text-dim);
+}
+
+.icon-button:hover { background: var(--surface-3); color: var(--text); }
+
+/* The mark in the corner of a project is the way back to the library, so it is
+   the same mark the home page wears. */
+.brand-home {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* The whole lockup presses as one thing, so the mark and the word lift and
+   settle together rather than the mark twitching on its own. */
+.brand-home { transition: background 0.12s, transform 0.12s ease-out; }
+.brand-home:hover { background: var(--rail); }
+.brand-home:active { transform: scale(0.98); }
+
+/* --- Export menu ---------------------------------------------------------- */
+.menu { position: relative; }
+
+.menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 190px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-list[hidden] { display: none; }
+
+.menu-list button {
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  padding: 7px 10px;
+}
+
+.menu-list button:hover { background: var(--accent-soft); }
+
+/* ---------------------------------------------------------------------------
+   Story bar: the condensed outline lanes, then the status line underneath.
+   --------------------------------------------------------------------------- */
+
+.storybar {
+  flex: 0 0 auto;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+
+/* The outline's bar over the script. It carries the blocks to add and how many
+   pages the lanes span, and nothing that only makes sense in the Outline. */
+.script-bar {
+  height: 34px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.script-bar .pane-hint {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.script-bar .ml-zoom {
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 130px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.storybar-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 26px;
+  padding: 0 14px;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.story-scene {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.story-scene-no {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.story-scene-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+}
+
+.story-meta {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.story-sep { opacity: 0.5; }
+
+/* The element you are currently typing, centred over the page. */
+.element-status {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.element-status select {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 2px 24px 2px 11px;
+  min-width: 142px;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 52%, calc(100% - 9px) 52%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.element-status select:hover { border-color: var(--accent); }
+.element-status select:focus { outline: none; border-color: var(--accent); }
+
+#story-percent { font-variant-numeric: tabular-nums; }
+
+.ml-toggle {
+  background: transparent;
+  border: 0;
+  padding: 0 2px;
+  margin-left: 2px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.ml-toggle:hover { color: var(--text); background: transparent; }
+.ml-toggle[aria-expanded="false"] { transform: rotate(180deg); }
+
+/* --- Condensed outline lanes ------------------------------------------------
+   Laid out like a ruler track: lane rows, then the page ruler, then the script
+   row, all sharing one left-hand label column. */
+
+.minilanes {
+  --ml-label: 96px;
+  --ml-row: 17px;
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  background: var(--surface-2);
+  outline: none;
+}
+
+.minilanes.is-collapsed { display: none; }
+
+/* The labels sit still while the tracks beside them scroll. */
+.ml-heads {
+  flex: 0 0 var(--ml-label);
+  width: var(--ml-label);
+  border-right: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.ml-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.ml-scroll::-webkit-scrollbar { height: 6px; }
+.ml-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+
+.ml-grid { position: relative; }
+
+.ml-row {
+  position: relative;
+  height: var(--ml-row);
+  border-bottom: 1px solid var(--line-faint);
+  background: var(--surface-2);
+}
+
+.ml-row:last-child { border-bottom: 0; }
+
+.ml-row.is-lane { background: var(--raised); }
+.ml-row.is-script { background: var(--surface-3); }
+
+.ml-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: var(--ml-row);
+  padding: 0 7px 0 8px;
+  border-bottom: 1px solid var(--line-faint);
+  overflow: hidden;
+}
+
+.ml-head.is-ruler {
+  height: 26px;
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.ml-head.is-script { border-bottom: 0; }
+
+.ml-lane-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  outline: none;
+  border-radius: 3px;
+  padding: 1px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ml-lane-name:focus { background: var(--raised); color: var(--text); box-shadow: 0 0 0 1px var(--accent); }
+
+.ml-script-label {
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.ml-lane-remove {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 0;
+  padding: 0 3px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-faint);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ml-head:hover .ml-lane-remove { opacity: 1; }
+.ml-lane-remove:hover { color: var(--danger); background: transparent; }
+
+.ml-add-lane {
+  background: transparent;
+  border: 0;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.ml-add-lane:hover { color: var(--accent); background: transparent; }
+
+/* Page gridlines run the height of every row. */
+.ml-gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+/* --- The ruler row ---------------------------------------------------------- */
+
+.ml-row.is-ruler {
+  height: 26px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.ml-page-no {
+  position: absolute;
+  top: 2px;
+  font-size: 10px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(3px);
+  pointer-events: none;
+}
+
+.ml-major {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: var(--line-strong);
+  pointer-events: none;
+}
+
+.ml-minor {
+  position: absolute;
+  bottom: 0;
+  height: 5px;
+  width: 1px;
+  background: var(--line-strong);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* --- Blocks ------------------------------------------------------------------ */
+
+.ml-block {
+  position: absolute;
+  top: 1px;
+  height: calc(var(--ml-row) - 2px);
+  min-width: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--outline-line);
+  border-radius: 3px;
+  background: var(--outline-soft);
+  color: var(--outline);
+  font-size: 9.5px;
+  line-height: calc(var(--ml-row) - 4px);
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+}
+
+.ml-block-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* Renaming in place: the title takes the pointer back and the block grows out
+   of its lane so a long name is readable while it is being typed. */
+.ml-block.is-editing {
+  z-index: 8;
+  min-width: 160px;
+  box-shadow: var(--shadow-md);
+  cursor: text;
+}
+
+.ml-block-title[contenteditable="true"] {
+  pointer-events: auto;
+  outline: none;
+  user-select: text;
+  cursor: text;
+}
+
+.ml-block:hover { filter: brightness(0.97); }
+.ml-block.is-dragging { cursor: grabbing; z-index: 6; box-shadow: var(--shadow-md); }
+
+.ml-block.is-selected {
+  box-shadow: 0 0 0 1.5px var(--accent), var(--shadow-sm);
+  filter: brightness(0.94);
+  z-index: 4;
+}
+
+.ml-block[data-type="new_act"],
+.ml-block[data-type="end_of_act"] {
+  background: var(--act-soft); border-color: var(--act-line); color: var(--act);
+}
+
+.ml-block[data-type="scene_heading"] {
+  background: var(--scene-soft); border-color: var(--scene-line); color: var(--scene);
+}
+
+.ml-block[data-type="sequence"] {
+  background: var(--sequence-soft); border-color: var(--sequence-line); color: var(--sequence);
+}
+
+.ml-block.is-current {
+  box-shadow: 0 0 0 1.5px var(--accent);
+  z-index: 3;
+}
+
+/* The right-hand grip that sets how many pages the block runs. */
+.ml-resize {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  border-radius: 0 2px 2px 0;
+}
+
+/* --- Sweep selection ---------------------------------------------------------
+   The rectangle dragged across the lanes, the strip and the outline list. */
+
+.marquee {
+  position: absolute;
+  z-index: 9;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.ml-resize:hover { background: rgba(47, 109, 176, 0.35); }
+
+/* --- Script row ------------------------------------------------------------- */
+
+.ml-scene {
+  position: absolute;
+  top: 3px;
+  height: calc(var(--ml-row) - 6px);
+  min-width: 4px;
+  border-radius: 2px;
+  background: var(--scene-soft);
+  border: 1px solid var(--scene-line);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ml-scene:hover { background: #cfe4d5; }
+
+.ml-scene > span {
+  display: block;
+  font-size: 8px;
+  line-height: calc(var(--ml-row) - 8px);
+  text-align: center;
+  color: var(--scene);
+  pointer-events: none;
+}
+
+.ml-script-end {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--caret);
+  pointer-events: none;
+}
+
+.ml-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--caret);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.ml-playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -3px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--caret);
+}
+
+.ml-empty {
+  padding: 6px 0;
+  font-size: 10px;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* --- Workspace ------------------------------------------------------------ */
+.workspace {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+/* Block layout rather than flex centring: when the paper is wider than the
+   window it must overflow to the right and stay scrollable, not get clipped. */
+.stage {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 24px 24px 96px;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.paper-wrap {
+  width: max-content;
+  margin: 0 auto;
+  transform-origin: top center;
+  transition: transform 0.12s ease-out;
+}
+
+.paper {
+  position: relative;
+  width: var(--page-width);
+  min-height: var(--page-height);
+  padding: var(--margin-top) var(--margin-right) var(--margin-bottom) var(--margin-left);
+  background: var(--paper);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.title-page-paper { margin-bottom: 22px; }
+.title-page-paper[hidden] { display: none; }
+
+/* --- Notes marked on the script ---------------------------------------------
+   The titles sit outside the page in the right margin, level with the line
+   each one marks. None of it prints. */
+
+.note-rail {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: 190px;
+  margin-left: 14px;
+  pointer-events: none;
+}
+
+.note-rail[hidden] { display: none; }
+
+.sn-marker {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: block;
+  text-align: left;
+  padding: 3px 8px 4px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sn-colour, var(--accent));
+  border-radius: 0 6px 6px 0;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.sn-marker:hover { transform: translateX(-3px); box-shadow: var(--shadow-md); }
+
+.sn-marker.is-open {
+  border-color: var(--sn-colour, var(--accent));
+  box-shadow: 0 0 0 1.5px var(--sn-colour, var(--accent)), var(--shadow-md);
+}
+
+.sn-marker-cat {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sn-colour, var(--text-faint));
+  font-weight: 700;
+}
+
+.sn-marker-title {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* What the note actually says, under its name and quieter than it, so the card
+   reads as a note and not just a label. Two lines of it at most — the whole
+   thing is in the note itself. */
+.sn-marker-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 1px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--text-faint);
+}
+
+.sn-marker-desc:empty { display: none; }
+
+/* What the note is pinned to, washed in its colour: the whole line, or just the
+   words it was pinned to. Either way it is still the screenplay — the caret
+   goes into it as it would anywhere else. */
+.script .el[data-note]:not(:has(.sn-mark)) {
+  background: color-mix(in srgb, var(--sn-colour, var(--accent)) 14%, transparent);
+  box-shadow: -4px 0 0 0 var(--sn-colour, var(--accent));
+  border-radius: 0 3px 3px 0;
+}
+
+.script .el[data-note]:not(:has(.sn-mark)).is-note-open {
+  background: color-mix(in srgb, var(--sn-colour, var(--accent)) 26%, transparent);
+}
+
+.script .sn-mark {
+  background: color-mix(in srgb, var(--sn-colour, var(--accent)) 20%, transparent);
+  box-shadow: 0 1px 0 0 var(--sn-colour, var(--accent));
+  border-radius: 2px;
+}
+
+.script .sn-mark.is-note-open {
+  background: color-mix(in srgb, var(--sn-colour, var(--accent)) 36%, transparent);
+}
+
+/* The whole note, opened beside its marker and written in there. Big enough for
+   a paragraph; ⤢ opens it out in the middle of the window for more than that. */
+.sn-popover {
+  position: fixed;
+  z-index: 60;
+  width: 340px;
+  max-height: 66vh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--sn-colour, var(--accent));
+  border-radius: 9px;
+  box-shadow: var(--shadow-lg);
+}
+
+.sn-popover.is-wide {
+  width: min(640px, 92vw);
+  max-height: 82vh;
+}
+
+.sn-popover[hidden] { display: none; }
+
+/* Scrolled past: the line it is pinned to has left the window, so it has too. */
+.sn-popover.is-adrift { visibility: hidden; pointer-events: none; }
+
+.sn-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.sn-chip {
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--sn-colour, var(--text-dim));
+}
+
+.sn-shot {
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.sn-expand,
+.sn-x {
+  background: transparent;
+  border: 0;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.sn-expand { margin-left: auto; font-size: 13px; }
+
+.sn-expand:hover,
+.sn-x:hover { color: var(--text); background: transparent; }
+
+.sn-popover.is-wide .sn-expand { color: var(--sn-colour, var(--accent)); }
+
+/* Title and Description: the two halves of a note, each named so it is obvious
+   which is which before anything is written in them. */
+.sn-field { margin-bottom: 9px; }
+
+.sn-field:last-of-type {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sn-label {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-faint);
+  margin-bottom: 3px;
+}
+
+.sn-title,
+.sn-text {
+  padding: 6px 8px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  outline: none;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.sn-title:focus,
+.sn-text:focus {
+  border-color: var(--sn-colour, var(--accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sn-colour, var(--accent)) 22%, transparent);
+}
+
+.sn-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sn-text {
+  flex: 1 1 auto;
+  min-height: 96px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.sn-popover.is-wide .sn-text { min-height: 220px; }
+
+.sn-title:empty::before,
+.sn-text:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.sn-foot {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.sn-foot button { font-size: 11px; padding: 4px 8px; }
+
+/* Deleting is the one thing here that can't be undone, so it sits apart from
+   the other two and is coloured as what it is. */
+.sn-foot .sn-danger { margin-left: auto; color: var(--danger); }
+
+.sn-foot .sn-danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+@media print {
+  .note-rail, .sn-popover { display: none !important; }
+  .script .el[data-note],
+  .script .sn-mark { background: none !important; box-shadow: none !important; }
+}
+
+.script {
+  caret-color: var(--caret);
+  outline: none;   /* the caret is the focus indicator, not a ring round the page */
+}
+
+/* --- The sheets -------------------------------------------------------------
+   Drawn over the continuous text column, in the margins the script itself
+   leaves empty. The gap in the column is opened by .page-start in
+   screenplay.css; everything here fills it in. */
+
+.page-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The daylight between one sheet and the next. It reaches past the page's own
+   edges to cut through the border and the shadow, so the two really do read as
+   two sheets rather than one long one with a slot in it. */
+.page-gap {
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  background: var(--bg);
+}
+
+.page-gap::before,
+.page-gap::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+}
+
+.page-gap::before {          /* foot of the sheet above */
+  top: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -3px 7px -4px rgba(0, 0, 0, 0.35);
+}
+
+.page-gap::after {           /* head of the sheet below */
+  bottom: 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 3px 7px -4px rgba(0, 0, 0, 0.35);
+}
+
+/* Everything the page carries in its margins is set in the script's own face,
+   because that is what it would be on paper. */
+.page-number,
+.page-more,
+.page-contd-cue,
+.page-continued-foot,
+.page-continued-head {
+  position: absolute;
+  font-family: var(--font-stack);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  color: #111;
+  white-space: pre;
+}
+
+.page-number {
+  right: var(--margin-right);
+  text-align: right;
+}
+
+.page-continued-foot {
+  right: var(--margin-right);
+}
+
+.page-continued-head {
+  left: var(--margin-left);
+}
+
+.page-more,
+.page-contd-cue {
+  left: calc(var(--margin-left) + var(--indent-character));
+}
+
+/* --- Navigator ------------------------------------------------------------ */
+.navigator {
+  flex: 0 0 264px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  min-height: 0;
+}
+
+.navigator[hidden] { display: none; }
+
+.navigator-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  user-select: none;
+}
+
+.navigator-list {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 6px 0;
+}
+
+/* The column heading: it names what the numbers down the right are, and lines
+   up with them by carrying the same padding as the rows below. */
+.navigator-cols {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 12px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.nav-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 5px 12px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.nav-item:hover { background: var(--surface-3); }
+.nav-item.is-current { background: var(--accent-soft); }
+
+.nav-item-no {
+  flex: 0 0 auto;
+  min-width: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.nav-item.is-current .nav-item-no { color: var(--accent-text); }
+
+.nav-item-text {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+}
+
+.nav-item-page {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Depth mirrors the structure: acts, then sequences and outline headings,
+   then scene headings. */
+.nav-item[data-depth="0"] {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--act);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.nav-item[data-depth="1"] { padding-left: 20px; color: var(--outline); }
+.nav-item[data-depth="2"] { padding-left: 28px; }
+.nav-item[data-depth="3"] { padding-left: 40px; color: var(--text-dim); }
+
+.nav-empty {
+  padding: 14px 12px;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.navigator-foot {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+}
+
+/* --- Elements HUD (hold Cmd) ---------------------------------------------- */
+.elements-hud {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+  width: 232px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  user-select: none;
+}
+
+.elements-hud[hidden] { display: none; }
+
+.elements-hud-head {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-align: center;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.elements-hud-list {
+  list-style: none;
+  margin: 0;
+  padding: 5px 0;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.elements-hud-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.elements-hud-list li.is-current {
+  background: var(--accent);
+  color: var(--text-invert);
+}
+
+.elements-hud-key {
+  flex: 0 0 auto;
+  min-width: 26px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+}
+
+.elements-hud-list li.is-current .elements-hud-key { color: #cfe0fb; }
+.elements-hud-list li.is-nonprinting .elements-hud-name { font-style: italic; }
+
+/* --- SmartType prompts ------------------------------------------------------ */
+.smarttype {
+  position: fixed;
+  z-index: 70;
+  min-width: 168px;
+  max-width: 300px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  user-select: none;
+}
+
+.smarttype[hidden] { display: none; }
+
+.smarttype-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 216px;
+  overflow: auto;
+}
+
+.smarttype-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.smarttype-list li.is-active { background: var(--accent); color: var(--text-invert); }
+.smarttype-list li:hover:not(.is-active) { background: var(--accent-soft); }
+
+.smarttype .st-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+
+/* --- Status bar ----------------------------------------------------------- */
+.status-left,
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hint { color: var(--text-faint); }
+
+#page-count { font-variant-numeric: tabular-nums; }
+
+.save-state { min-width: 74px; text-align: right; color: var(--text-faint); }
+.save-state.saved { color: #4d8040; }
+
+/* Whether a scene carries over the page break at both ends. */
+.statusbar .continueds {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-faint);
+  cursor: pointer;
+  user-select: none;
+}
+
+.statusbar .continueds input { margin: 0; }
+.statusbar .continueds:hover { color: var(--text-muted); }
+
+/* Page view sits at the bottom right, out of the way of the writing. */
+.statusbar .zoom select {
+  padding: 1px 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Right-click menu -------------------------------------------------------- */
+
+.ctx-menu {
+  position: fixed;
+  z-index: 90;
+  min-width: 176px;
+  max-height: 80vh;
+  overflow: auto;
+  padding: 4px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  user-select: none;
+  font-size: 12.5px;
+}
+
+.ctx-menu[hidden] { display: none; }
+
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px 5px 4px;
+  border-radius: 5px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ctx-item:hover { background: var(--accent-soft); }
+.ctx-item.is-disabled { color: var(--text-faint); cursor: default; }
+.ctx-item.is-disabled:hover { background: transparent; }
+.ctx-item.is-danger { color: var(--danger); }
+.ctx-item.is-danger:hover { background: var(--danger-soft); }
+
+.ctx-tick {
+  flex: 0 0 auto;
+  width: 14px;
+  text-align: center;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.ctx-label { flex: 1 1 auto; }
+
+.ctx-hint {
+  flex: 0 0 auto;
+  margin-left: 10px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+/* A row that opens a panel of its own. */
+.ctx-arrow {
+  flex: 0 0 auto;
+  margin-left: 8px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.ctx-item.is-parent.is-open { background: var(--accent-soft); }
+.ctx-item.is-parent.is-open .ctx-arrow { color: var(--accent-text); }
+
+.ctx-sub {
+  z-index: 91;
+  max-width: 340px;
+}
+
+.ctx-sub .ctx-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.ctx-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+
+.ctx-heading {
+  padding: 6px 9px 3px 22px;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* Narrow enough that the centred title would meet the tabs: drop the author,
+   then the title, before anything touches the navigation. */
+@media (max-width: 1280px) {
+  .toolbar-group.titles { width: 210px; }
+  #doc-author { display: none; }
+}
+
+/* The word beside the mark pushes the tabs along, and below this the tabs
+   would reach the centred title. The mark alone still goes home. */
+@media (max-width: 1340px) {
+  .brand-home .wordmark { display: none; }
+  .brand-home { padding: 4px 6px; }
+}
+
+@media (max-width: 1100px) {
+  .hint { display: none; }
+  .toolbar-group.titles { width: 160px; }
+  .toggle .toggle-label { display: none; }
+  .navigator { flex-basis: 210px; }
+  .minilanes { --ml-label: 74px; }
+}

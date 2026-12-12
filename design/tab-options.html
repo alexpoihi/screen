@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top bar — options</title>
+<style>
+:root{
+  --paper:#fffefb; --bg:#f1f1f0; --surface:#f6f5f2; --surface-2:#e9e7e2;
+  --surface-3:#dedbd5; --raised:#fff; --topbar:#e8e8e9; --topbar-line:#d1d1d3;
+  --rail:#f4f4f6; --rail-line:#e4e4e8; --rail-hover:#ebebef;
+  --hero-1:#e8f1ff; --hero-2:#f0e9ff; --hero-3:#e6f8f1;
+  --line:#d5d2cb; --line-strong:#bcb8b0; --line-faint:#e3e0da;
+  --text:#26241f; --text-dim:#6a665f; --text-faint:#9a958c;
+  --accent:#2f6db0; --accent-hover:#3a7cc4; --accent-soft:#dbe7f5;
+  --accent-line:#a8c4e4; --accent-text:#1f4d80;
+  --brand-1:#4f63c8; --brand-2:#7a5bc4;
+  --shadow-sm:0 1px 2px rgba(40,36,30,.10);
+  --shadow-md:0 2px 10px rgba(40,36,30,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.page{max-width:1180px;margin:0 auto;padding:40px 28px 90px}
+h1{font-size:24px;margin:0 0 6px}
+.lede{color:var(--text-dim);margin:0 0 34px;max-width:70ch}
+h2{font-size:15px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+h2 .num{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;
+  background:var(--accent);color:#fff;font-size:12px;font-weight:600;flex:0 0 auto}
+.why{color:var(--text-dim);font-size:13px;margin:0 0 12px;padding-left:32px;max-width:78ch}
+.opt{margin:0 0 40px}
+.frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  box-shadow:var(--shadow-md);background:var(--bg)}
+.body{height:78px;background:var(--bg);
+  background-image:linear-gradient(var(--surface-2) 1px,transparent 1px);
+  background-size:100% 13px;opacity:.55}
+
+/* shared bar bits */
+.bar{display:flex;align-items:center;gap:14px;height:46px;padding:0 12px}
+.back{font-size:12px;color:var(--text-dim);white-space:nowrap;cursor:pointer}
+.tabs{display:flex;align-items:center}
+.tab{font-size:12.5px;white-space:nowrap;cursor:pointer;border:0;background:none;
+  font-family:inherit;color:var(--text-dim)}
+.titles{flex:1 1 auto;display:flex;justify-content:center;min-width:0}
+.titlebox{display:flex;align-items:center;background:#fff;border:1px solid var(--line-strong);
+  border-radius:7px;box-shadow:var(--shadow-sm);max-width:430px;width:100%}
+.titlebox b{flex:1 1 auto;text-align:center;font-size:13px;padding:5px 10px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titlebox span{flex:0 0 auto;width:130px;text-align:center;font-size:13px;color:var(--text-dim);
+  padding:5px 10px;border-left:1px solid var(--line-faint)}
+.right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.ghost{font-size:11px;color:var(--text-dim);display:flex;flex-direction:column;
+  align-items:center;line-height:1.15;cursor:pointer}
+.ghost i{font-style:normal;font-size:13px}
+.export{font-size:12px;padding:5px 10px;border:1px solid var(--line-strong);
+  border-radius:6px;background:#fff;cursor:pointer}
+
+/* ---------- 1 : hero band ---------- */
+.o1 .bar{background:linear-gradient(108deg,var(--hero-1),var(--hero-2) 52%,var(--hero-3));
+  border-bottom:1px solid var(--rail-line)}
+.o1 .tabs{gap:2px}
+.o1 .tab{padding:6px 13px;border-radius:7px}
+.o1 .tab:hover{background:rgba(255,255,255,.6);color:var(--text)}
+.o1 .tab.on{background:#fff;color:var(--accent-text);font-weight:600;box-shadow:var(--shadow-sm)}
+.o1 .titlebox{background:rgba(255,255,255,.82);border-color:rgba(255,255,255,.9)}
+
+/* ---------- 2 : white bar, underline ---------- */
+.o2 .bar{background:#fff;border-bottom:1px solid var(--rail-line);gap:18px}
+.o2 .tabs{gap:4px;align-self:stretch;align-items:stretch}
+.o2 .tab{padding:0 14px;border-bottom:2px solid transparent;display:flex;align-items:center}
+.o2 .tab:hover{color:var(--text);border-bottom-color:var(--line)}
+.o2 .tab.on{color:var(--accent-text);font-weight:600;border-bottom-color:var(--accent)}
+.o2 .titlebox{border-color:var(--line);background:var(--surface)}
+
+/* ---------- 3 : gradient active ---------- */
+.o3 .bar{background:var(--rail);border-bottom:1px solid var(--rail-line)}
+.o3 .tabs{gap:3px;padding:3px;background:#fff;border:1px solid var(--rail-line);border-radius:9px}
+.o3 .tab{padding:5px 14px;border-radius:6px}
+.o3 .tab:hover{background:var(--rail-hover);color:var(--text)}
+.o3 .tab.on{background:linear-gradient(135deg,var(--brand-1),var(--brand-2));
+  color:#fff;font-weight:600;box-shadow:var(--shadow-sm)}
+
+/* ---------- 4 : stage tabs ---------- */
+.o4 .bar{background:#fff;border-bottom:1px solid var(--rail-line);gap:16px}
+.o4 .tabs{gap:0;align-self:flex-end}
+.o4 .tab{padding:8px 15px 9px;border-radius:8px 8px 0 0;position:relative;top:1px;
+  border:1px solid transparent;border-bottom:0}
+.o4 .tab:hover{background:var(--rail);color:var(--text)}
+.o4 .tab.on{background:var(--bg);border-color:var(--rail-line);color:var(--accent-text);
+  font-weight:600}
+.o4 .tab .dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:7px;
+  background:var(--line-strong);vertical-align:middle}
+.o4 .tab.on .dot{background:var(--accent)}
+.o4 .titlebox{border-color:var(--line)}
+
+.fix{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:10px;
+  padding:16px 20px;margin-top:8px}
+.fix h3{margin:0 0 8px;font-size:14px;color:var(--accent-text)}
+.fix ul{margin:0;padding-left:18px;color:var(--text-dim);font-size:13px}
+.fix li{margin-bottom:5px}
+.fix b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Top bar — four options</h1>
+  <p class="lede">All four use the home page's palette: the soft blue→lilac→mint band, white
+  surfaces, the light rail grey, and the blue–purple of the Create button. Each is shown at
+  full width with the tabs, the title field and Export in place, so you can judge the balance
+  rather than the swatches.</p>
+
+  <div class="opt o1">
+    <h2><span class="num">1</span>Hero band</h2>
+    <p class="why">The home page's gradient carried straight through into the project. Warmest
+    and most obviously part of the same app — you never lose the feeling of the library. The
+    tabs keep their pill shape, so nothing else has to change.</p>
+    <div class="frame">
+      <div class="bar">
+        <div class="back">‹ Library</div>
+        <div class="tabs">
+          <button class="tab">Notes</button><button class="tab on">Beat Board</button>
+          <button class="tab">Outline</button><button class="tab">Script</button>
+          <button class="tab">Pitch</button>
+        </div>
+        <div class="titles"><div class="titlebox"><b>The Spot</b><span>Alex Bush</span></div></div>
+        <div class="right"><div class="ghost"><i>▤</i>Title Page</div>
+          <div class="ghost"><i>▦</i>Navigator</div><div class="export">Export ▾</div></div>
+      </div>
+      <div class="body"></div>
+    </div>
+  </div>
+
+  <div class="opt o2">
+    <h2><span class="num">2</span>White bar, underlined tab</h2>
+    <p class="why">The quietest of the four. No pill, no container — the tabs sit on white and
+    the live one is marked with a rule in the accent blue. Gives the most room to the title
+    field and reads as a document window rather than an app chrome bar.</p>
+    <div class="frame">
+      <div class="bar">
+        <div class="back">‹ Library</div>
+        <div class="tabs">
+          <button class="tab">Notes</button><button class="tab on">Beat Board</button>
+          <button class="tab">Outline</button><button class="tab">Script</button>
+          <button class="tab">Pitch</button>
+        </div>
+        <div class="titles"><div class="titlebox"><b>The Spot</b><span>Alex Bush</span></div></div>
+        <div class="right"><div class="ghost"><i>▤</i>Title Page</div>
+          <div class="ghost"><i>▦</i>Navigator</div><div class="export">Export ▾</div></div>
+      </div>
+      <div class="body"></div>
+    </div>
+  </div>
+
+  <div class="opt o3">
+    <h2><span class="num">3</span>Gradient active tab</h2>
+    <p class="why">The strongest signal of where you are: the live tab takes the same blue–purple
+    gradient as the Create button on the home page. Most branded and the easiest to read at a
+    glance across five tabs — but it's a lot of colour to sit above a page of black-on-white
+    script all day.</p>
+    <div class="frame">
+      <div class="bar">
+        <div class="back">‹ Library</div>
+        <div class="tabs">
+          <button class="tab">Notes</button><button class="tab on">Beat Board</button>
+          <button class="tab">Outline</button><button class="tab">Script</button>
+          <button class="tab">Pitch</button>
+        </div>
+        <div class="titles"><div class="titlebox"><b>The Spot</b><span>Alex Bush</span></div></div>
+        <div class="right"><div class="ghost"><i>▤</i>Title Page</div>
+          <div class="ghost"><i>▦</i>Navigator</div><div class="export">Export ▾</div></div>
+      </div>
+      <div class="body"></div>
+    </div>
+  </div>
+
+  <div class="opt o4">
+    <h2><span class="num">4</span>Stage tabs</h2>
+    <p class="why">Real tabs: the live one joins the workspace below it, the way a folder tab
+    joins its file. Says "these are five stages of one document" more literally than a pill
+    group does, and the dot gives each stage a small marker you could later colour by progress.</p>
+    <div class="frame">
+      <div class="bar">
+        <div class="back">‹ Library</div>
+        <div class="tabs">
+          <button class="tab"><span class="dot"></span>Notes</button>
+          <button class="tab on"><span class="dot"></span>Beat Board</button>
+          <button class="tab"><span class="dot"></span>Outline</button>
+          <button class="tab"><span class="dot"></span>Script</button>
+          <button class="tab"><span class="dot"></span>Pitch</button>
+        </div>
+        <div class="titles"><div class="titlebox"><b>The Spot</b><span>Alex Bush</span></div></div>
+        <div class="right"><div class="ghost"><i>▤</i>Title Page</div>
+          <div class="ghost"><i>▦</i>Navigator</div><div class="export">Export ▾</div></div>
+      </div>
+      <div class="body"></div>
+    </div>
+  </div>
+
+  <div class="fix">
+    <h3>Three things worth fixing whichever you pick</h3>
+    <ul>
+      <li><b>The tabs are wrapping.</b> In your screenshot "Beat Board" breaks onto two lines.
+        The tab group needs <code>flex-shrink:0</code> and <code>white-space:nowrap</code> —
+        the title field should give up width first, not the navigation.</li>
+      <li><b>A tooltip is covering the Library button.</b> "Drag to move" from the beat board is
+        painting over the top bar. That's a stacking-order bug, not a layout one.</li>
+      <li><b>The title field is very wide.</b> It's set to grow to fill, so with five tabs it
+        squeezes them. Capping it around 430px keeps it prominent without crowding.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

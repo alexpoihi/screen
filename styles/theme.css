@@ -1,0 +1,73 @@
+/* theme.css — the palette. Everything else pulls its colours from here, so the
+   whole app can be re-toned in one place. */
+
+:root {
+  /* Surfaces, lightest to heaviest */
+  --paper: #fffefb;          /* the script page */
+  --bg: #f1f1f0;             /* behind the page — light grey */
+  --surface: #f6f5f2;        /* panels */
+  --surface-2: #e9e7e2;      /* toolbars, bars */
+  --surface-3: #dedbd5;      /* wells, tracks */
+  --raised: #ffffff;         /* cards, popups */
+  --topbar: #e8e8e9;         /* the top bar — neutral light grey */
+  --topbar-line: #d1d1d3;    /* its bottom edge */
+
+  /* The library. It is the one room in the app that isn't a page of script,
+     so it is allowed to be brighter and softer than the writing chrome. */
+  --rail: #f4f4f6;           /* the left rail */
+  --rail-line: #e4e4e8;
+  --rail-hover: #ebebef;
+  --rail-active: #ffffff;
+  --dash-body: #ffffff;      /* behind the cards */
+  --hero-1: #e8f1ff;         /* the greeting band, left to right */
+  --hero-2: #f0e9ff;
+  --hero-3: #e6f8f1;
+
+  /* Lines */
+  --line: #d5d2cb;
+  --line-strong: #bcb8b0;
+  --line-faint: #e3e0da;
+
+  /* Type */
+  --text: #26241f;
+  --text-dim: #6a665f;
+  --text-faint: #9a958c;
+  --text-invert: #ffffff;
+
+  /* Accent */
+  --accent: #2f6db0;
+  --accent-hover: #3a7cc4;
+  --accent-soft: #dbe7f5;
+  --accent-line: #a8c4e4;
+  --accent-text: #1f4d80;
+
+  /* The brand gradient: the Create button on the home page and the live tab in
+     a project are the same two colours, so the app has one signature. */
+  --brand-1: #2f6db0;
+  --brand-2: #6d5ac0;
+  --brand-gradient: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+
+  /* Meaning */
+  --act: #a8762a;
+  --act-soft: #f4e7cf;
+  --act-line: #dcc190;
+  --scene: #3f7a52;
+  --scene-soft: #dcecdf;
+  --scene-line: #a9cdb4;
+  --sequence: #6a5aa8;
+  --sequence-soft: #e3dff3;
+  --sequence-line: #bfb4e0;
+  --outline: #4a6785;
+  --outline-soft: #dfe6ee;
+  --outline-line: #b4c3d3;
+  --note: #fff6d6;
+  --note-line: #e0c56b;
+  --danger: #b03a30;
+  --danger-soft: #f6dedb;
+  --caret: #c2410c;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(40, 36, 30, 0.10);
+  --shadow-md: 0 2px 10px rgba(40, 36, 30, 0.13);
+  --shadow-lg: 0 10px 30px rgba(40, 36, 30, 0.22);
+}
