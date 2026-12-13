@@ -14,9 +14,13 @@
    files it created and nothing else in your Drive. It cannot read the rest,
    and it is not asking to.
 
-   The access token lives in memory only. It is never written to localStorage,
-   because a token sitting in storage is a token that outlives the tab. GIS
-   hands us a new one silently when the old one lapses. */
+   The access token is kept in localStorage until it lapses, which is about an
+   hour. The alternative — memory only — meant signing in again on every single
+   refresh, because a browser app has no refresh token to fall back on and a
+   silent renewal attempted at page load is just a popup, which browsers block
+   when no click asked for it. An hour of quiet is worth more here than the
+   difference between a token in this browser's storage and a token in this
+   browser's memory. Disconnecting deletes it. */
 (function (global) {
   'use strict';
 
@@ -37,6 +41,7 @@
   var FILES_KEY = 'screenwriter.drive.files';    /* project id -> Drive file id */
   var FOLDER_KEY = 'screenwriter.drive.folderId';
   var ON_KEY = 'screenwriter.drive.on';          /* reconnect quietly next visit */
+  var TOKEN_KEY = 'screenwriter.drive.token';    /* the access token, until it lapses */
 
   var cfg = (SW.config || {});
   var clientId = cfg.driveClientId || '';
@@ -122,10 +127,27 @@
     return token && token.expires - Date.now() > 60000;
   }
 
-  /* interactive: show Google's account chooser. Silent requests work once the
-     writer has granted access and still has a Google session; when they do
-     not, the status line asks rather than a popup appearing unbidden. */
-  function requestToken(interactive) {
+  function rememberToken(value, seconds) {
+    token = { value: value, expires: Date.now() + ((seconds || 3600) * 1000) };
+    writeJson(TOKEN_KEY, token);
+    return token.value;
+  }
+
+  function recallToken() {
+    var saved = readJson(TOKEN_KEY, null);
+    if (saved && saved.value) token = saved;
+    return fresh();
+  }
+
+  function dropToken() {
+    token = null;
+    forget(TOKEN_KEY);
+  }
+
+  /* Always prompt: '' — Google shows the account chooser the first time and
+     skips it afterwards, which is the difference between signing in once and
+     signing in on every visit. Needs a click behind it either way. */
+  function requestToken() {
     if (fresh()) return Promise.resolve(token.value);
 
     return loadGis().then(function () {
@@ -140,11 +162,7 @@
 
         tokenClient.callback = function (res) {
           if (res && res.access_token) {
-            token = {
-              value: res.access_token,
-              expires: Date.now() + ((res.expires_in || 3600) * 1000)
-            };
-            resolve(token.value);
+            resolve(rememberToken(res.access_token, res.expires_in));
             return;
           }
           reject(new Error((res && res.error) || 'Google did not return access'));
@@ -155,7 +173,7 @@
         };
 
         try {
-          tokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+          tokenClient.requestAccessToken({ prompt: '' });
         } catch (err) {
           reject(err);
         }
@@ -167,7 +185,7 @@
 
   function call(url, options, retried) {
     var opts = options || {};
-    return requestToken(false).then(function (access) {
+    return requestToken().then(function (access) {
       var headers = {};
       for (var k in (opts.headers || {})) {
         if (Object.prototype.hasOwnProperty.call(opts.headers, k)) headers[k] = opts.headers[k];
@@ -183,7 +201,7 @@
       /* The token went stale early, or was revoked: drop it and try once more
          before giving up and asking. */
       if ((res.status === 401 || res.status === 403) && !retried) {
-        token = null;
+        dropToken();
         return call(url, options, true);
       }
       if (!res.ok) {
@@ -421,7 +439,7 @@
     if (!D.supported) return Promise.resolve(null);
     setState('asking');
 
-    return requestToken(true)
+    return requestToken()
       .then(function () { return begin(); })
       .catch(function (err) {
         var why = (err && err.message) || 'sign-in did not finish';
@@ -438,7 +456,7 @@
      the file ids are kept — reconnecting then picks the same files back up
      instead of writing a second copy of everything. */
   D.disconnect = function () {
-    token = null;
+    dropToken();
     folderId = null;
     forget(ON_KEY);
     setState(D.supported ? 'off' : 'unsupported');
@@ -452,13 +470,18 @@
     try { wanted = global.localStorage.getItem(ON_KEY) === '1'; } catch (e) { /* ignore */ }
     if (!wanted) return Promise.resolve(null);
 
-    return requestToken(false)
-      .then(function () { return begin(); })
-      .catch(function () {
-        /* Still wanted, just not signed in any more. */
-        setState('blocked', folderName);
-        return null;
-      });
+    /* Last visit's token, if it has not lapsed. No sign-in window is opened
+       here: nothing on a page load has a click behind it, so the browser
+       would block it and the writer would see nothing but a failure. */
+    if (!recallToken()) {
+      setState('blocked', folderName);
+      return Promise.resolve(null);
+    }
+
+    return begin().catch(function () {
+      setState('blocked', folderName);
+      return null;
+    });
   };
 
   /* --- Following the library ----------------------------------------------------- */

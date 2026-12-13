@@ -7,3 +7,10 @@
 # Never needed here, but cheap insurance.
 node_modules/
 *.log
+
+# Scripts exported from the app, dropped in here to hand over. They are your
+# writing, not the app's code, and this repository is public — a root-level
+# .json is assumed to be yours and is never committed. manifest.json is the
+# one exception, because it belongs to the app.
+/*.json
+!/manifest.json
