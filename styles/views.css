@@ -349,6 +349,15 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 
 .dashboard-folder[hidden] { display: none; }
 
+/* Two of these can show at once — a folder on disk and a folder in Drive.
+   Only the first is pushed to the foot of the rail; the second sits under it
+   as part of the same block, with no second rule between them. */
+.dashboard-drive {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .folder-where strong { color: var(--text-dim); font-weight: 600; }
 
 .folder-dot {

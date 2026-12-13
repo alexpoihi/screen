@@ -1,0 +1,499 @@
+/* drive.js — keeping the library in a folder in Google Drive.
+
+   The same idea as folder.js, over the network instead of the disk. The
+   library still lives in localStorage; this is a mirror. Every save queues an
+   upload of that one script; every delete trashes its file; on connect the
+   two sides are reconciled, newest wins. Nothing else in the app knows Drive
+   exists.
+
+   Why this as well as folder.js: the folder mirror needs Drive for desktop
+   running on the machine you are at. This works from any browser signed in to
+   Google — the iPad, a borrowed laptop, the hosted copy at pages.dev.
+
+   Scope is drive.file, the narrowest one Google offers: Screen can see the
+   files it created and nothing else in your Drive. It cannot read the rest,
+   and it is not asking to.
+
+   The access token lives in memory only. It is never written to localStorage,
+   because a token sitting in storage is a token that outlives the tab. GIS
+   hands us a new one silently when the old one lapses. */
+(function (global) {
+  'use strict';
+
+  var SW = global.SW;
+  var Store = SW.store;
+  var D = SW.drive = {};
+
+  var GIS_SRC = 'https://accounts.google.com/gsi/client';
+  var SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  var API = 'https://www.googleapis.com/drive/v3';
+  var UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+  var FOLDER_MIME = 'application/vnd.google-apps.folder';
+
+  /* Longer than the folder mirror's 700ms: every write here is a round trip,
+     and nobody needs their half-typed sentence in the cloud that badly. */
+  var WRITE_DELAY = 2000;
+
+  var FILES_KEY = 'screenwriter.drive.files';    /* project id -> Drive file id */
+  var FOLDER_KEY = 'screenwriter.drive.folderId';
+  var ON_KEY = 'screenwriter.drive.on';          /* reconnect quietly next visit */
+
+  var cfg = (SW.config || {});
+  var clientId = cfg.driveClientId || '';
+  var folderName = cfg.driveFolderName || 'Screen';
+
+  var token = null;          /* { value: string, expires: ms epoch } */
+  var tokenClient = null;
+  var gisLoading = null;
+  var folderId = null;
+  var fileIds = {};
+  var state = 'off';         /* off | asking | on | blocked | unsupported | error */
+  var detail = '';
+  var applying = false;      /* true while Drive writes into the library */
+  var pending = {};
+  var chain = Promise.resolve();
+  var listeners = [];
+
+  /* Google will not run OAuth from a page served off the disk, and localhost
+     is the one insecure origin it makes an exception for. */
+  var loc = global.location;
+  var secure = loc.protocol === 'https:' ||
+               loc.hostname === 'localhost' || loc.hostname === '127.0.0.1';
+
+  D.supported = secure && !!clientId;
+  if (!D.supported) state = 'unsupported';
+
+  /* --- Telling the app ------------------------------------------------------ */
+
+  D.onChange = function (fn) { if (typeof fn === 'function') listeners.push(fn); };
+
+  D.state = function () {
+    return { state: state, detail: detail, name: folderName };
+  };
+
+  function setState(next, why) {
+    state = next;
+    detail = why || '';
+    for (var i = 0; i < listeners.length; i++) {
+      try { listeners[i](D.state()); } catch (e) { /* a watcher must not break a save */ }
+    }
+  }
+
+  /* --- Remembering ---------------------------------------------------------- */
+
+  function readJson(key, fallback) {
+    try {
+      var raw = global.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function writeJson(key, value) {
+    try { global.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* full */ }
+  }
+
+  function forget(key) {
+    try { global.localStorage.removeItem(key); } catch (e) { /* ignore */ }
+  }
+
+  function saveFileIds() { writeJson(FILES_KEY, fileIds); }
+
+  /* --- Signing in ----------------------------------------------------------- */
+
+  function loadGis() {
+    if (global.google && global.google.accounts && global.google.accounts.oauth2) {
+      return Promise.resolve();
+    }
+    if (gisLoading) return gisLoading;
+
+    gisLoading = new Promise(function (resolve, reject) {
+      var tag = document.createElement('script');
+      tag.src = GIS_SRC;
+      tag.async = true;
+      tag.onload = function () { resolve(); };
+      tag.onerror = function () { reject(new Error('Google sign-in could not be loaded')); };
+      document.head.appendChild(tag);
+    });
+    return gisLoading;
+  }
+
+  function fresh() {
+    /* A minute's grace, so a token cannot lapse midway through an upload. */
+    return token && token.expires - Date.now() > 60000;
+  }
+
+  /* interactive: show Google's account chooser. Silent requests work once the
+     writer has granted access and still has a Google session; when they do
+     not, the status line asks rather than a popup appearing unbidden. */
+  function requestToken(interactive) {
+    if (fresh()) return Promise.resolve(token.value);
+
+    return loadGis().then(function () {
+      return new Promise(function (resolve, reject) {
+        if (!tokenClient) {
+          tokenClient = global.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: SCOPE,
+            callback: function () { /* replaced per request, below */ }
+          });
+        }
+
+        tokenClient.callback = function (res) {
+          if (res && res.access_token) {
+            token = {
+              value: res.access_token,
+              expires: Date.now() + ((res.expires_in || 3600) * 1000)
+            };
+            resolve(token.value);
+            return;
+          }
+          reject(new Error((res && res.error) || 'Google did not return access'));
+        };
+
+        tokenClient.error_callback = function (err) {
+          reject(new Error((err && err.type) || 'the Google window was closed'));
+        };
+
+        try {
+          tokenClient.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    });
+  }
+
+  /* --- Talking to Drive ------------------------------------------------------ */
+
+  function call(url, options, retried) {
+    var opts = options || {};
+    return requestToken(false).then(function (access) {
+      var headers = {};
+      for (var k in (opts.headers || {})) {
+        if (Object.prototype.hasOwnProperty.call(opts.headers, k)) headers[k] = opts.headers[k];
+      }
+      headers.Authorization = 'Bearer ' + access;
+
+      return fetch(url, {
+        method: opts.method || 'GET',
+        headers: headers,
+        body: opts.body
+      });
+    }).then(function (res) {
+      /* The token went stale early, or was revoked: drop it and try once more
+         before giving up and asking. */
+      if ((res.status === 401 || res.status === 403) && !retried) {
+        token = null;
+        return call(url, options, true);
+      }
+      if (!res.ok) {
+        return res.text().then(function (text) {
+          var message = 'Drive said ' + res.status;
+          try {
+            var parsed = JSON.parse(text);
+            if (parsed.error && parsed.error.message) message = parsed.error.message;
+          } catch (e) { /* the status will do */ }
+          throw new Error(message);
+        });
+      }
+      if (opts.raw) return res;
+      return res.status === 204 ? null : res.json();
+    });
+  }
+
+  function query(q, fields) {
+    return call(API + '/files?q=' + encodeURIComponent(q) +
+                '&fields=' + encodeURIComponent(fields) +
+                '&pageSize=1000&spaces=drive');
+  }
+
+  /* Find the folder, or make it. The id is remembered, but checked — a folder
+     the writer dragged to the bin should not take the next month of work with
+     it in silence. */
+  function ensureFolder() {
+    var known = readJson(FOLDER_KEY, null);
+
+    var check = known
+      ? call(API + '/files/' + encodeURIComponent(known) + '?fields=id,trashed')
+          .then(function (f) { return (f && !f.trashed) ? f.id : null; })
+          .catch(function () { return null; })
+      : Promise.resolve(null);
+
+    return check.then(function (id) {
+      if (id) { folderId = id; return id; }
+
+      return query("mimeType='" + FOLDER_MIME + "' and name='" +
+                   folderName.replace(/'/g, "\\'") + "' and trashed=false",
+                   'files(id,name)')
+        .then(function (res) {
+          var found = res && res.files && res.files[0];
+          if (found) return found.id;
+
+          return call(API + '/files?fields=id', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: folderName, mimeType: FOLDER_MIME })
+          }).then(function (made) { return made.id; });
+        })
+        .then(function (id) {
+          folderId = id;
+          writeJson(FOLDER_KEY, id);
+          return id;
+        });
+    });
+  }
+
+  /* --- Writing --------------------------------------------------------------- */
+
+  function fileNameFor(doc) {
+    return SW.slugify(SW.docTitleOrDefault(doc)) + '.json';
+  }
+
+  function multipart(metadata, body) {
+    var boundary = 'screen-' + Date.now();
+    return {
+      type: 'multipart/related; boundary=' + boundary,
+      payload: '--' + boundary + '\r\n' +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+        JSON.stringify(metadata) + '\r\n' +
+        '--' + boundary + '\r\n' +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+        body + '\r\n' +
+        '--' + boundary + '--'
+    };
+  }
+
+  function writeDoc(doc) {
+    if (!folderId) return Promise.resolve(false);
+
+    var existing = fileIds[doc.id];
+    var metadata = {
+      name: fileNameFor(doc),
+      /* The id of the script, carried on the file itself, so the two sides can
+         still be matched up after a rename on either of them. */
+      appProperties: { screenId: doc.id }
+    };
+    if (!existing) metadata.parents = [folderId];
+
+    var part = multipart(metadata, JSON.stringify(doc, null, 2));
+    var url = existing
+      ? UPLOAD + '/files/' + encodeURIComponent(existing) + '?uploadType=multipart&fields=id'
+      : UPLOAD + '/files?uploadType=multipart&fields=id';
+
+    return call(url, {
+      method: existing ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': part.type },
+      body: part.payload
+    }).then(function (res) {
+      if (res && res.id) {
+        fileIds[doc.id] = res.id;
+        saveFileIds();
+      }
+      if (state === 'error') setState('on');
+      return true;
+    }).catch(function (err) {
+      /* The file was deleted in Drive: forget it and let the next save remake it. */
+      if (existing && /not found|File not found/i.test(err.message || '')) {
+        delete fileIds[doc.id];
+        saveFileIds();
+      }
+      setState('error', err && err.message ? err.message : 'could not save to Drive');
+      return false;
+    });
+  }
+
+  /* Trashed, not destroyed. Drive's own bin is a better safety net than
+     anything this app could offer, and Screen has its own trash besides. */
+  function deleteDoc(id) {
+    var fileId = fileIds[id];
+    if (!fileId) return Promise.resolve(false);
+    delete fileIds[id];
+    saveFileIds();
+
+    return call(API + '/files/' + encodeURIComponent(fileId), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trashed: true })
+    }).then(function () { return true; })
+      .catch(function () { return false; });
+  }
+
+  function queue(run) {
+    chain = chain.then(run, run);
+    return chain;
+  }
+
+  /* --- Reconciling ------------------------------------------------------------ */
+
+  D.reconcile = function () {
+    if (!folderId) return Promise.resolve(null);
+
+    return query("'" + folderId + "' in parents and trashed=false",
+                 'files(id,name,appProperties,modifiedTime)')
+      .then(function (res) {
+        var files = (res && res.files) || [];
+
+        /* Only files Screen wrote. Anything else the writer has put in the
+           folder is theirs, and is left alone. */
+        var mine = files.filter(function (f) {
+          return f.appProperties && f.appProperties.screenId;
+        });
+
+        var here = {};
+        Store.list().forEach(function (entry) { here[entry.id] = entry; });
+
+        var reads = mine.map(function (f) {
+          return function () {
+            var id = f.appProperties.screenId;
+            fileIds[id] = f.id;
+
+            var local = here[id];
+            /* Deleted here on purpose: a file left behind must not undo that. */
+            if (Store.isTrashed(id)) return Promise.resolve(0);
+            /* Drive's modifiedTime is enough to rule a read out, and saves
+               fetching the body of every script on every connect. */
+            if (local && new Date(f.modifiedTime).getTime() <= (local.updatedAt || 0)) {
+              return Promise.resolve(0);
+            }
+
+            return call(API + '/files/' + encodeURIComponent(f.id) + '?alt=media', { raw: true })
+              .then(function (response) { return response.json(); })
+              .then(function (raw) {
+                if (!raw || typeof raw !== 'object') return 0;
+                var local2 = here[id];
+                if (local2 && (local2.updatedAt || 0) >= (raw.updatedAt || 0)) return 0;
+
+                var doc = SW.sanitizeDoc(raw);
+                doc.id = id;
+                applying = true;
+                try { return Store.save(doc, true) ? 1 : 0; }
+                finally { applying = false; }
+              })
+              .catch(function () { return 0; });
+          };
+        });
+
+        return reads.reduce(function (p, run) {
+          return p.then(function (count) {
+            return run().then(function (n) { return count + n; });
+          });
+        }, Promise.resolve(0)).then(function (pulled) {
+          saveFileIds();
+
+          /* Anything here that Drive has not got, or has an older copy of. */
+          var writes = [];
+          Store.list().forEach(function (entry) {
+            var f = mine.filter(function (x) {
+              return x.appProperties.screenId === entry.id;
+            })[0];
+            if (f && new Date(f.modifiedTime).getTime() >= (entry.updatedAt || 0)) return;
+            var doc = Store.load(entry.id);
+            if (!doc) return;
+            writes.push(function () { return writeDoc(doc); });
+          });
+
+          var pushed = writes.length;
+          return writes.reduce(function (p, run) { return p.then(run); }, Promise.resolve())
+            .then(function () {
+              return { pulled: pulled, pushed: pushed, files: mine.length };
+            });
+        });
+      })
+      .catch(function (err) {
+        setState('error', err && err.message ? err.message : 'could not read the Drive folder');
+        return null;
+      });
+  };
+
+  /* --- Connecting -------------------------------------------------------------- */
+
+  function begin() {
+    fileIds = readJson(FILES_KEY, {});
+    return ensureFolder().then(function () {
+      setState('on');
+      try { global.localStorage.setItem(ON_KEY, '1'); } catch (e) { /* ignore */ }
+      return D.reconcile();
+    });
+  }
+
+  /* Needs a click behind it: Google's window only opens for a real gesture. */
+  D.connect = function () {
+    if (!D.supported) return Promise.resolve(null);
+    setState('asking');
+
+    return requestToken(true)
+      .then(function () { return begin(); })
+      .catch(function (err) {
+        var why = (err && err.message) || 'sign-in did not finish';
+        /* Closing the Google window is a decision, not a fault. */
+        if (/closed|popup|abort/i.test(why)) { setState('off'); return null; }
+        setState('error', why);
+        return null;
+      });
+  };
+
+  D.reconnect = function () { return D.connect(); };
+
+  /* The scripts stay in Drive. Disconnecting is about this browser only, so
+     the file ids are kept — reconnecting then picks the same files back up
+     instead of writing a second copy of everything. */
+  D.disconnect = function () {
+    token = null;
+    folderId = null;
+    forget(ON_KEY);
+    setState(D.supported ? 'off' : 'unsupported');
+    return Promise.resolve();
+  };
+
+  /* Startup: silent. A popup nobody asked for is worse than a button. */
+  D.restore = function () {
+    if (!D.supported) return Promise.resolve(null);
+    var wanted = false;
+    try { wanted = global.localStorage.getItem(ON_KEY) === '1'; } catch (e) { /* ignore */ }
+    if (!wanted) return Promise.resolve(null);
+
+    return requestToken(false)
+      .then(function () { return begin(); })
+      .catch(function () {
+        /* Still wanted, just not signed in any more. */
+        setState('blocked', folderName);
+        return null;
+      });
+  };
+
+  /* --- Following the library ----------------------------------------------------- */
+
+  Store.watch(function (kind, payload) {
+    if (state !== 'on' || applying) return;
+
+    if (kind === 'remove') {
+      var id = payload;
+      if (pending[id]) { clearTimeout(pending[id]); delete pending[id]; }
+      queue(function () { return deleteDoc(id); });
+      return;
+    }
+
+    if (kind === 'save') {
+      var doc = payload;
+      if (pending[doc.id]) clearTimeout(pending[doc.id]);
+      pending[doc.id] = setTimeout(function () {
+        delete pending[doc.id];
+        var latest = Store.load(doc.id);
+        if (latest) queue(function () { return writeDoc(latest); });
+      }, WRITE_DELAY);
+    }
+  });
+
+  /* Anything still waiting on its timer goes now — the tab may be closing. */
+  D.flush = function () {
+    Object.keys(pending).forEach(function (id) {
+      clearTimeout(pending[id]);
+      delete pending[id];
+      var doc = Store.load(id);
+      if (doc) queue(function () { return writeDoc(doc); });
+    });
+    return chain;
+  };
+
+  D.pendingCount = function () { return Object.keys(pending).length; };
+})(window);

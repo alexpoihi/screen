@@ -11,6 +11,7 @@
   var Store = SW.store;
   var Files = SW.storage;
   var FOLDER = SW.folder;
+  var DRIVE = SW.drive;
   var Router = SW.router;
   var E = SW.editor;
   var TP = SW.titlePage;
@@ -918,6 +919,33 @@
     }
   }
 
+  /* --- Google Drive ----------------------------------------------------------
+     Drive is a second mirror, not a replacement: the library is still the
+     thing that remembers, and the folder mirror can run alongside it. */
+
+  function connectDrive() {
+    DRIVE.connect().then(function (result) {
+      DASH.render();
+      if (!result) return;
+      if (result.pulled) {
+        setSaveState(result.pulled === 1
+          ? '1 script read in from Drive'
+          : result.pulled + ' scripts read in from Drive', true);
+      }
+      global.alert('Your scripts are now kept in a folder called \u201c' +
+        DRIVE.state().name + '\u201d in your Google Drive, saved as you write.' +
+        '\n\nScreen can only see the files it puts there \u2014 the rest of ' +
+        'your Drive stays private to it.');
+    });
+  }
+
+  function changeDrive() {
+    if (!global.confirm('Stop syncing this browser with Google Drive?\n\n' +
+        'Your scripts stay in this browser, and the files already in Drive ' +
+        'stay where they are.')) return;
+    DRIVE.disconnect().then(function () { DASH.render(); });
+  }
+
   function actionPrint() {
     if (view === 'pitch') {
       flushSave();
@@ -1141,13 +1169,14 @@
     global.addEventListener('beforeunload', function (e) {
       flushSave();
       FOLDER.flush();
+      DRIVE.flush();
       if (dirty) { e.preventDefault(); e.returnValue = ''; }
     });
 
     /* Switching away is the moment a laptop lid usually comes down, so the
        folder gets whatever is still sitting on its timer. */
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { flushSave(); FOLDER.flush(); }
+      if (document.hidden) { flushSave(); FOLDER.flush(); DRIVE.flush(); }
     });
 
     global.addEventListener('resize', refresh);
@@ -1290,6 +1319,9 @@
       onBackup: actionBackup,
       onRestore: actionRestore,
       onUpload: actionOpenFile,
+      driveBar: $('dashboard-drive'),
+      onDriveConnect: connectDrive,
+      onDriveChange: changeDrive,
       onFolderConnect: connectFolder,
       onFolderReconnect: function () { FOLDER.reconnect().then(afterFolder); },
       onFolderChange: changeFolder,
@@ -1604,6 +1636,10 @@
 
     /* The folder redraws the library whenever its own state moves — granted,
        lapsed, gone — so the head never claims to be saving somewhere it is not. */
+    DRIVE.onChange(function (info) { DASH.renderDrive(info); });
+    DASH.renderDrive(DRIVE.state());
+    DRIVE.restore().then(function () { DASH.render(); });
+
     FOLDER.onChange(function (info) { DASH.renderFolder(info); });
     DASH.renderFolder(FOLDER.state());
     FOLDER.restore().then(function (result) {

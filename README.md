@@ -425,6 +425,60 @@ Work autosaves to `localStorage` on every change, so a refresh or a crash loses
 nothing. `Save` writes back to the file you opened when the browser allows it,
 otherwise it offers Save As.
 
+## Google Drive sync
+
+Scripts can be kept in a folder called `Screen` in your own Google Drive, saved
+as you write, and read back on any machine you sign in from. It is off until you
+give it an OAuth client ID, and the option stays hidden until you do.
+
+This is separate from `Save my scripts to a folder…`, which mirrors to a folder
+on disk through the File System Access API. Use the folder mirror when the
+machine already runs Drive for desktop; use this when it does not — an iPad, a
+borrowed laptop, the hosted copy.
+
+### Getting a client ID
+
+1. At [console.cloud.google.com](https://console.cloud.google.com), create a
+   project — the name is only for you.
+2. **APIs & Services → Library**, search for **Google Drive API**, enable it.
+3. **APIs & Services → OAuth consent screen**. Pick **External** (Internal only
+   exists for Workspace organisations). Fill in the app name, your email twice,
+   and save. Leave it in **Testing** and add your own Google address under **Test
+   users** — a testing app needs no review, and only the addresses you list can
+   sign in.
+4. **Credentials → Create credentials → OAuth client ID → Web application**.
+   Under **Authorised JavaScript origins**, add every origin the app is served
+   from, exactly, with no trailing slash:
+   - `http://localhost:5422` (and any other port you use locally)
+   - your `https://….pages.dev` address
+   - any custom domain
+   No redirect URIs are needed — the token flow does not use them.
+5. Copy the client ID into `driveClientId` in `js/config.js`.
+
+The client ID is not a secret. Browser OAuth clients are public by design, which
+is why Google has you pin one to a list of origins instead — a copy of the ID on
+another domain will not work.
+
+### What it can see
+
+The scope is `drive.file`, the narrowest Drive offers: Screen can read and write
+only the files it created itself. The rest of your Drive is invisible to it, and
+it is not asking for access to it. Each script is one `.json` file, named from
+its title; deleting a script in Screen moves its file to Drive's bin rather than
+destroying it.
+
+If you later take the app out of Testing and publish it, `drive.file` is a
+non-sensitive scope, so it does not attract the verification process that the
+full `drive` scope does. Google does revise these rules, so check the consent
+screen's own warnings at the time rather than trusting this paragraph.
+
+### When it is on
+
+A line in the rail says so, and offers the one thing worth doing: sign in again
+if the session lapsed, or stop syncing this browser. Stopping leaves the files
+in Drive and the scripts in the browser — it only ends the arrangement between
+them.
+
 ## Source layout
 
 ```
@@ -433,11 +487,13 @@ styles/theme.css      the palette — every colour in the app comes from here
 styles/screenplay.css formatting only — shared by screen and print
 styles/app.css        application chrome
 styles/views.css      library, beat board, outline and pitch
+js/config.js          your own settings — the Drive client ID
 js/model.js           element types, Tab/Enter rules, document and beat model
 js/formats.js         JSON / Fountain / plain-text transforms
 js/docx.js            reading a Word screenplay: unzip, then layout to elements
 js/store.js           the project library in localStorage
 js/storage.js         file open and save
+js/drive.js           the Google Drive mirror, over the Drive API
 js/router.js          hash routing between library and project views
 js/editor.js          editing: keys, caret, structure, undo, pagination
 js/titlepage.js       the optional title page

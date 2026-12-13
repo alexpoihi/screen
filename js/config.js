@@ -1,0 +1,22 @@
+/* config.js — the handful of settings that belong to your copy of Screen
+   rather than to the code.
+
+   driveClientId is the OAuth client ID for Google Drive sync. It is not a
+   secret: OAuth client IDs for browser apps are public by design, which is
+   why Google makes you lock one to a list of origins instead. Leave it empty
+   and the Drive option simply never appears.
+
+   To fill it in, see "Google Drive sync" in README.md. */
+(function (global) {
+  'use strict';
+
+  var SW = global.SW || (global.SW = {});
+
+  SW.config = {
+    /* e.g. '1234567890-abcdefg.apps.googleusercontent.com' */
+    driveClientId: '',
+
+    /* The folder Screen makes in your Drive and keeps the scripts in. */
+    driveFolderName: 'Screen'
+  };
+})(window);

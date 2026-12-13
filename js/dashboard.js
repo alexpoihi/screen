@@ -14,6 +14,7 @@
   var newMenu = null;      /* the New Script / Upload File drop-down */
   var newButton = null;
   var folderBar = null;    /* where the scripts are being kept */
+  var driveBar = null;     /* and whether Google Drive has a copy */
   var listBar = null;      /* "Your scripts" and the cards/list switch */
   var listTitle = null;
   var emptyButton = null;  /* Empty Trash, only on the trash shelf */
@@ -314,6 +315,45 @@
     folderBar.innerHTML = html;
   };
 
+  /* --- Google Drive ------------------------------------------------------------
+     The same shape of status line as the folder above it: what is true now,
+     and the one thing worth doing about it. */
+
+  D.renderDrive = function (info) {
+    if (!driveBar) return;
+
+    if (!info || info.state === 'unsupported') {
+      driveBar.hidden = true;
+      return;
+    }
+    driveBar.hidden = false;
+
+    var html;
+    if (info.state === 'on') {
+      html = '<span class="folder-dot is-on" aria-hidden="true"></span>' +
+        '<span class="folder-where">Syncing to Drive · <strong>' +
+          escapeHtml(info.name) + '</strong></span>' +
+        '<button type="button" class="link-button" data-act="drive-change" ' +
+                'title="Stop syncing this browser to Google Drive">Stop…</button>';
+    } else if (info.state === 'blocked') {
+      html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
+        '<button type="button" class="link-button" data-act="drive-connect">' +
+          'Sign in to Google again</button>';
+    } else if (info.state === 'asking') {
+      html = '<span class="folder-dot" aria-hidden="true"></span>' +
+        '<span class="folder-where">Waiting for Google…</span>';
+    } else if (info.state === 'error') {
+      html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
+        '<span class="folder-where">Drive trouble: ' + escapeHtml(info.detail) + '</span>' +
+        '<button type="button" class="link-button" data-act="drive-connect">Try again…</button>';
+    } else {
+      html = '<button type="button" class="link-button" data-act="drive-connect" ' +
+                'title="Keep every script in a folder in your Google Drive">' +
+             'Sync with Google Drive…</button>';
+    }
+    driveBar.innerHTML = html;
+  };
+
   /* --- The New Script menu ---------------------------------------------------- */
 
   function toggleNewMenu(force) {
@@ -337,6 +377,7 @@
     newMenu = options.newMenu || null;
     newButton = root.querySelector('[data-act="new-menu"]');
     folderBar = options.folderBar || null;
+    driveBar = options.driveBar || null;
     trashLabel = options.trashCount || null;
     listBar = root.querySelector('.dash-listbar');
     listTitle = root.querySelector('#list-title');
@@ -396,6 +437,8 @@
       if (act === 'backup') { callbacks.onBackup(); return; }
       if (act === 'restore') { callbacks.onRestore(); return; }
       if (act === 'upload') { callbacks.onUpload(); return; }
+      if (act === 'drive-connect') { callbacks.onDriveConnect(); return; }
+      if (act === 'drive-change') { callbacks.onDriveChange(); return; }
       if (act === 'folder-connect') { callbacks.onFolderConnect(); return; }
       if (act === 'folder-reconnect') { callbacks.onFolderReconnect(); return; }
       if (act === 'folder-change') { callbacks.onFolderChange(); return; }
