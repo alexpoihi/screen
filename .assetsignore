@@ -1,0 +1,14 @@
+# Kept in the repository, but not served to the public.
+#
+# Same syntax as .gitignore. Anything listed here still lives in git — it just
+# does not become a URL on the live site.
+
+# Design explorations: working sketches, not pages anyone should land on.
+design/
+
+# Repository and deployment furniture.
+README.md
+wrangler.jsonc
+.assetsignore
+.gitignore
+.claude/

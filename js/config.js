@@ -14,7 +14,7 @@
 
   SW.config = {
     /* e.g. '1234567890-abcdefg.apps.googleusercontent.com' */
-    driveClientId: '',
+    driveClientId: '74497061746-11q882mu0ct7k50asd3uph0o2r5vtl39.apps.googleusercontent.com',
 
     /* The folder Screen makes in your Drive and keeps the scripts in. */
     driveFolderName: 'Screen'

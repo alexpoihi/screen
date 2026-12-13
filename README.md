@@ -425,6 +425,22 @@ Work autosaves to `localStorage` on every change, so a refresh or a crash loses
 nothing. `Save` writes back to the file you opened when the browser allows it,
 otherwise it offers Save As.
 
+## Hosting
+
+The live copy is at [screen.abush16.workers.dev](https://screen.abush16.workers.dev),
+served by Cloudflare Workers from the files in this repository. There is no
+build step: `wrangler.jsonc` points the Worker at the project root, and
+`.assetsignore` keeps the things that are not part of the app — this README,
+the design sketches — out of the deploy.
+
+`_headers` is read by Cloudflare itself rather than served. It makes the shell
+and the service worker revalidate on every request, because an offline cache
+that updates a day late is worse than none.
+
+One thing to expect after any deploy: `sw.js` is stale-while-revalidate, so the
+first load shows the previous version and the second shows the new one. If a
+change looks like it has not shipped, reload once more before believing it.
+
 ## Google Drive sync
 
 Scripts can be kept in a folder called `Screen` in your own Google Drive, saved
@@ -450,8 +466,8 @@ borrowed laptop, the hosted copy.
    Under **Authorised JavaScript origins**, add every origin the app is served
    from, exactly, with no trailing slash:
    - `http://localhost:5422` (and any other port you use locally)
-   - your `https://….pages.dev` address
-   - any custom domain
+   - `https://screen.abush16.workers.dev`
+   - any custom domain you add later
    No redirect URIs are needed — the token flow does not use them.
 5. Copy the client ID into `driveClientId` in `js/config.js`.
 

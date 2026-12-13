@@ -1,0 +1,15 @@
+// Cloudflare Workers config: what to deploy, and under what name.
+//
+// Screen is a static site — no server code, so there is no "main" entry and
+// no build step. The Worker's only job is to serve this directory. _headers
+// is read by the platform itself and is not served as a file.
+//
+// The name must stay "screen": it is what puts the site at
+// screen.abush16.workers.dev. Renaming it here creates a second Worker.
+{
+  "name": "screen",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}
