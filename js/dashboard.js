@@ -20,6 +20,8 @@
   var emptyButton = null;  /* Empty Trash, only on the trash shelf */
   var trashLabel = null;
   var hero = null;         /* the greeting band — home only */
+  var settingsPanel = null;
+  var viewToggle = null;
   var callbacks = {};
   var query = '';
 
@@ -176,14 +178,27 @@
     return q.split(/\s+/).every(function (term) { return hay.indexOf(term) !== -1; });
   }
 
+  var TITLES = { home: 'Your scripts', trash: 'Trash', settings: 'Settings' };
+  var RAIL_ACTS = { 'go-home': 'home', 'go-trash': 'trash', 'go-settings': 'settings' };
+
   function applySection() {
+    /* The greeting belongs over the scripts and nowhere else. */
     if (hero) hero.hidden = section !== 'home';
-    if (listTitle) listTitle.textContent = section === 'trash' ? 'Trash' : 'Your scripts';
+    if (listTitle) listTitle.textContent = TITLES[section] || TITLES.home;
+
+    /* Settings is prose and buttons, not a shelf: no grid, and nothing to
+       switch the shape of. */
+    if (settingsPanel) settingsPanel.hidden = section !== 'settings';
+    if (grid) grid.hidden = section === 'settings';
+    if (viewToggle) viewToggle.hidden = section === 'settings';
+    if (listBar) listBar.hidden = false;
+
     if (!root) return;
 
-    var items = root.querySelectorAll('[data-act="go-home"], [data-act="go-trash"]');
+    var items = root.querySelectorAll('[data-act="go-home"], [data-act="go-trash"], ' +
+                                      '[data-act="go-settings"]');
     for (var i = 0; i < items.length; i++) {
-      var wants = items[i].getAttribute('data-act') === 'go-trash' ? 'trash' : 'home';
+      var wants = RAIL_ACTS[items[i].getAttribute('data-act')] || 'home';
       items[i].classList.toggle('is-current', wants === section);
       if (wants === section) items[i].setAttribute('aria-current', 'page');
       else items[i].removeAttribute('aria-current');
@@ -193,7 +208,7 @@
   D.section = function () { return section; };
 
   D.setSection = function (next) {
-    if (next !== 'trash') next = 'home';
+    if (next !== 'trash' && next !== 'settings') next = 'home';
     if (next === section) return;
     section = next;
     /* A search typed on one shelf has nothing to say about the other. */
@@ -272,8 +287,13 @@
   }
 
   D.render = function () {
-    if (section === 'trash') renderTrash();
-    else renderHome();
+    if (section === 'settings') {
+      if (emptyButton) emptyButton.hidden = true;
+    } else if (section === 'trash') {
+      renderTrash();
+    } else {
+      renderHome();
+    }
     renderTallies();
   };
 
@@ -383,6 +403,8 @@
     listTitle = root.querySelector('#list-title');
     emptyButton = root.querySelector('[data-act="empty-trash"]');
     hero = root.querySelector('#dash-hero');
+    settingsPanel = root.querySelector('#settings-panel');
+    viewToggle = root.querySelector('.view-toggle');
 
     loadMode();
     applyMode();
@@ -431,6 +453,7 @@
       if (act === 'view-rows') { setMode('rows'); return; }
       if (act === 'go-home') { D.setSection('home'); return; }
       if (act === 'go-trash') { D.setSection('trash'); return; }
+      if (act === 'go-settings') { D.setSection('settings'); return; }
 
       /* Library-wide, so they run before any card is looked for. */
       if (act === 'empty-trash') { callbacks.onEmptyTrash(); return; }

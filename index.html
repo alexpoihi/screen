@@ -10,10 +10,10 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles/theme.css?v=129">
-<link rel="stylesheet" href="styles/app.css?v=129">
-<link rel="stylesheet" href="styles/views.css?v=129">
-<link rel="stylesheet" href="styles/screenplay.css?v=129">
+<link rel="stylesheet" href="styles/theme.css?v=131">
+<link rel="stylesheet" href="styles/app.css?v=131">
+<link rel="stylesheet" href="styles/views.css?v=131">
+<link rel="stylesheet" href="styles/screenplay.css?v=131">
 </head>
 <body data-view="dashboard">
 
@@ -61,20 +61,11 @@
         <span class="rail-icon" aria-hidden="true">🗑</span>
         <span class="rail-label">Trash</span>
         <span class="rail-tally" id="trash-count"></span></button>
-      <button type="button" class="rail-item" data-act="backup"
-              title="Save every script to one file on this computer">
-        <span class="rail-icon" aria-hidden="true">▤</span>
-        <span class="rail-label">Back up</span></button>
-      <button type="button" class="rail-item" data-act="restore"
-              title="Bring scripts back in from a backup file">
-        <span class="rail-icon" aria-hidden="true">↺</span>
-        <span class="rail-label">Restore…</span></button>
+      <button type="button" class="rail-item" data-act="go-settings"
+              title="Where your scripts are kept, and how to get them in and out">
+        <span class="rail-icon" aria-hidden="true">⚙</span>
+        <span class="rail-label">Settings</span></button>
     </nav>
-
-    <!-- Where the scripts are kept: a folder in Finder, Google Drive, or
-         just this browser. -->
-    <div class="dashboard-folder" id="dashboard-folder" hidden></div>
-    <div class="dashboard-folder dashboard-drive" id="dashboard-drive" hidden></div>
   </aside>
 
   <div class="dash-main">
@@ -103,6 +94,42 @@
         </div>
       </div>
       <div class="project-grid" id="project-grid"></div>
+
+      <!-- Settings: everything about where the scripts live, rather than what
+           is in them. Hidden until the rail asks for it. -->
+      <div class="settings-panel" id="settings-panel" hidden>
+
+        <section class="setting">
+          <h3 class="setting-title">Google Drive</h3>
+          <p class="setting-note">Keeps every script in a folder called
+            <strong>Screen</strong> in your Drive, saved as you write, and
+            readable from any browser you sign in to. Screen can only see the
+            files it puts there — the rest of your Drive stays private to it.</p>
+          <div class="dashboard-folder" id="dashboard-drive" hidden></div>
+        </section>
+
+        <section class="setting">
+          <h3 class="setting-title">A folder on this computer</h3>
+          <p class="setting-note">Keeps every script as a <code>.json</code>
+            file in a folder you pick, written as you type. Delete scripts here
+            in the app rather than in Finder — a file taken out of the folder
+            while the script is still here comes back.</p>
+          <div class="dashboard-folder" id="dashboard-folder" hidden></div>
+        </section>
+
+        <section class="setting">
+          <h3 class="setting-title">Back up and restore</h3>
+          <p class="setting-note">One file holding every script, for keeping
+            somewhere safe or carrying to another browser. Restoring adds to
+            what is already here rather than replacing it.</p>
+          <div class="setting-actions">
+            <button type="button" data-act="backup"
+                    title="Save every script to one file on this computer">Back Up…</button>
+            <button type="button" data-act="restore"
+                    title="Bring scripts back in from a backup file">Restore…</button>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
 </section>
@@ -406,31 +433,31 @@
 <input type="file" id="file-input" accept=".json,.fountain,.txt,.spmd,.docx" hidden>
 <input type="file" id="backup-input" accept=".json,application/json" hidden>
 
-<script src="js/config.js?v=129"></script>
-<script src="js/model.js?v=129"></script>
-<script src="js/formats.js?v=129"></script>
-<script src="js/docx.js?v=129"></script>
-<script src="js/store.js?v=129"></script>
-<script src="js/folder.js?v=129"></script>
-<script src="js/drive.js?v=129"></script>
-<script src="js/storage.js?v=129"></script>
-<script src="js/router.js?v=129"></script>
-<script src="js/editor.js?v=129"></script>
-<script src="js/titlepage.js?v=129"></script>
-<script src="js/navigator.js?v=129"></script>
-<script src="js/elements-hud.js?v=129"></script>
-<script src="js/dashboard.js?v=129"></script>
-<script src="js/beatboard.js?v=129"></script>
-<script src="js/contextmenu.js?v=129"></script>
-<script src="js/timeline.js?v=129"></script>
-<script src="js/outline.js?v=129"></script>
-<script src="js/minilanes.js?v=129"></script>
-<script src="js/smarttype.js?v=129"></script>
-<script src="js/notes.js?v=129"></script>
-<script src="js/pitchread.js?v=129"></script>
-<script src="js/pitch.js?v=129"></script>
-<script src="js/scriptnotes.js?v=129"></script>
-<script src="js/app.js?v=129"></script>
+<script src="js/config.js?v=131"></script>
+<script src="js/model.js?v=131"></script>
+<script src="js/formats.js?v=131"></script>
+<script src="js/docx.js?v=131"></script>
+<script src="js/store.js?v=131"></script>
+<script src="js/folder.js?v=131"></script>
+<script src="js/drive.js?v=131"></script>
+<script src="js/storage.js?v=131"></script>
+<script src="js/router.js?v=131"></script>
+<script src="js/editor.js?v=131"></script>
+<script src="js/titlepage.js?v=131"></script>
+<script src="js/navigator.js?v=131"></script>
+<script src="js/elements-hud.js?v=131"></script>
+<script src="js/dashboard.js?v=131"></script>
+<script src="js/beatboard.js?v=131"></script>
+<script src="js/contextmenu.js?v=131"></script>
+<script src="js/timeline.js?v=131"></script>
+<script src="js/outline.js?v=131"></script>
+<script src="js/minilanes.js?v=131"></script>
+<script src="js/smarttype.js?v=131"></script>
+<script src="js/notes.js?v=131"></script>
+<script src="js/pitchread.js?v=131"></script>
+<script src="js/pitch.js?v=131"></script>
+<script src="js/scriptnotes.js?v=131"></script>
+<script src="js/app.js?v=131"></script>
 
 <!-- Offline, and installable as an app. Only when served: a page opened
      straight off the disk has no worker to register. -->
