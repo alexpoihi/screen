@@ -923,6 +923,68 @@
      Drive is a second mirror, not a replacement: the library is still the
      thing that remembers, and the folder mirror can run alongside it. */
 
+  /* --- The cloud in the corner ------------------------------------------------
+     One shape, three readings: a cloud with a tick when the writing is
+     reaching Drive, a plain cloud turning when it is on its way, and a red
+     one when it is not getting there. Hidden entirely when Drive sync is not
+     set up, because an icon reporting on nothing is just decoration. */
+
+  var CLOUD = '<path d="M17.5 19H7a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.6 1.5A3.75 3.75 0 0 1 17.5 19z"/>';
+  var CLOUD_TICK = CLOUD + '<path d="M9.4 13.4l1.9 1.9 3.4-3.8" stroke-width="2.1"/>';
+
+  function cloudSvg(inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+           'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' +
+           'aria-hidden="true">' + inner + '</svg>';
+  }
+
+  function paintCloud(info) {
+    var buttons = [$('sync-cloud-library'), $('sync-cloud-project')];
+    var hide = !info || info.state === 'unsupported';
+
+    var bad = !hide && (info.state === 'off' || info.state === 'blocked' ||
+                        info.state === 'error');
+    var working = !hide && !bad && (info.busy || info.state === 'asking');
+
+    var label;
+    if (info && info.state === 'on') {
+      label = working
+        ? 'Saving to Google Drive…'
+        : 'Saved to Google Drive, in the “' + info.name + '” folder';
+    } else if (info && info.state === 'asking') {
+      label = 'Waiting for Google…';
+    } else if (info && info.state === 'blocked') {
+      label = 'Not syncing — signed out of Google. Click to sign in again.';
+    } else if (info && info.state === 'error') {
+      label = 'Not syncing — ' + (info.detail || 'Drive trouble') + '. Click to try again.';
+    } else {
+      label = 'Not syncing to Drive — your scripts are only in this browser. ' +
+              'Click to connect.';
+    }
+
+    buttons.forEach(function (el) {
+      if (!el) return;
+      el.hidden = hide;
+      if (hide) return;
+      el.className = 'sync-cloud ' + (bad ? 'is-bad' : working ? 'is-busy' : 'is-ok');
+      el.innerHTML = cloudSvg(bad || working ? CLOUD : CLOUD_TICK);
+      el.title = label;
+      el.setAttribute('aria-label', 'Google Drive — ' + label);
+    });
+  }
+
+  /* Not connected: the click is the way in. Connected: it is the way to the
+     page that explains itself properly. */
+  function cloudClicked() {
+    var info = DRIVE.state();
+    if (info.state === 'on' || info.state === 'asking') {
+      Router.go('dashboard', null);
+      DASH.setSection('settings');
+      return;
+    }
+    connectDrive();
+  }
+
   function connectDrive() {
     DRIVE.connect().then(function (result) {
       DASH.render();
@@ -1010,6 +1072,7 @@
 
       switch (action) {
         case 'library': flushSave(); Router.go('dashboard'); break;
+        case 'sync-cloud': cloudClicked(); break;
         case 'open': actionOpenFile(); break;
         case 'toggle-navigator': toggleNavigator(); break;
         case 'toggle-title-page': toggleTitlePage(); break;
@@ -1333,6 +1396,7 @@
         Store.rename(id, name.trim());
         DASH.render();
       },
+      onSyncCloud: cloudClicked,
       onColour: function (id, hue) { Store.setHue(id, hue); DASH.render(); },
       onDuplicate: function (id) { Store.duplicate(id); DASH.render(); },
       /* Deleting is undoable now — the script moves to the trash and the tally
@@ -1637,7 +1701,8 @@
 
     /* The folder redraws the library whenever its own state moves — granted,
        lapsed, gone — so the head never claims to be saving somewhere it is not. */
-    DRIVE.onChange(function (info) { DASH.renderDrive(info); });
+    DRIVE.onChange(function (info) { DASH.renderDrive(info); paintCloud(info); });
+    paintCloud(DRIVE.state());
     DASH.renderDrive(DRIVE.state());
     DRIVE.restore().then(function () { DASH.render(); });
 

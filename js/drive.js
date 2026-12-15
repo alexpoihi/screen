@@ -58,6 +58,7 @@
   var pending = {};
   var chain = Promise.resolve();
   var listeners = [];
+  var busy = 0;             /* uploads in flight, for the cloud in the corner */
 
   /* Google will not run OAuth from a page served off the disk, and localhost
      is the one insecure origin it makes an exception for. */
@@ -73,15 +74,28 @@
   D.onChange = function (fn) { if (typeof fn === 'function') listeners.push(fn); };
 
   D.state = function () {
-    return { state: state, detail: detail, name: folderName };
+    return { state: state, detail: detail, name: folderName, busy: busy > 0 };
   };
+
+  function tell() {
+    for (var i = 0; i < listeners.length; i++) {
+      try { listeners[i](D.state()); } catch (e) { /* a watcher must not break a save */ }
+    }
+  }
+
+  /* Work in flight, said out loud. Not a state change — the arrangement with
+     Drive is the same mid-upload as it is between them — so it goes round the
+     listeners without touching `state`. */
+  function working(delta) {
+    var was = busy > 0;
+    busy = Math.max(0, busy + delta);
+    if (was !== (busy > 0)) tell();
+  }
 
   function setState(next, why) {
     state = next;
     detail = why || '';
-    for (var i = 0; i < listeners.length; i++) {
-      try { listeners[i](D.state()); } catch (e) { /* a watcher must not break a save */ }
-    }
+    tell();
   }
 
   /* --- Remembering ---------------------------------------------------------- */
@@ -337,7 +351,11 @@
   }
 
   function queue(run) {
-    chain = chain.then(run, run);
+    working(1);
+    chain = chain.then(run, run).then(function (result) {
+      working(-1);
+      return result;
+    });
     return chain;
   }
 

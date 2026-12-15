@@ -965,6 +965,62 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
   background: hsl(var(--card-hue, 220) 52% 68%);
 }
 
+/* --- The sync cloud ----------------------------------------------------------
+   Green with a tick when the writing is reaching Drive, plain and turning
+   while it is on its way, red when it is not getting there. Two of them, one
+   per view, painted from the same state. */
+
+.sync-cloud {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.sync-cloud[hidden] { display: none; }
+.sync-cloud svg { width: 20px; height: 20px; }
+
+.sync-cloud.is-ok { color: var(--ok, #3f8f5f); }
+.sync-cloud.is-ok:hover {
+  background: rgba(63, 143, 95, 0.12);
+  border-color: rgba(63, 143, 95, 0.35);
+}
+
+.sync-cloud.is-bad { color: var(--danger); }
+.sync-cloud.is-bad:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.sync-cloud.is-busy { color: var(--text-faint); }
+.sync-cloud.is-busy svg { animation: cloud-drift 1.4s ease-in-out infinite; }
+
+/* A drift rather than a spin: a cloud that rotates reads as an error, and
+   this one means the opposite. */
+@keyframes cloud-drift {
+  0%, 100% { opacity: 0.45; transform: translateX(-1px); }
+  50%      { opacity: 1;    transform: translateX(1px); }
+}
+
+/* In the library there is no bar to sit in, so it takes the corner itself.
+   Fixed, so scrolling the shelf does not carry it off the top. */
+#sync-cloud-library {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 30;
+}
+
+@media (max-width: 720px) {
+  #sync-cloud-library { top: 8px; right: 8px; }
+}
+
 /* ============================ Beat Board ============================ */
 
 .board-pane {

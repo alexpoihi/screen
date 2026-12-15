@@ -536,6 +536,7 @@
       if (act === 'go-home') { D.setSection('home'); return; }
       if (act === 'go-trash') { D.setSection('trash'); return; }
       if (act === 'go-settings') { D.setSection('settings'); return; }
+      if (act === 'sync-cloud') { callbacks.onSyncCloud(); return; }
 
       /* Library-wide, so they run before any card is looked for. */
       if (act === 'empty-trash') { callbacks.onEmptyTrash(); return; }

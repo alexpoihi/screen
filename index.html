@@ -10,10 +10,10 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles/theme.css?v=132">
-<link rel="stylesheet" href="styles/app.css?v=132">
-<link rel="stylesheet" href="styles/views.css?v=132">
-<link rel="stylesheet" href="styles/screenplay.css?v=132">
+<link rel="stylesheet" href="styles/theme.css?v=133">
+<link rel="stylesheet" href="styles/app.css?v=133">
+<link rel="stylesheet" href="styles/views.css?v=133">
+<link rel="stylesheet" href="styles/screenplay.css?v=133">
 </head>
 <body data-view="dashboard">
 
@@ -69,6 +69,10 @@
   </aside>
 
   <div class="dash-main">
+    <!-- Whether the writing is reaching Drive, in the corner of the eye. -->
+    <button type="button" class="sync-cloud" id="sync-cloud-library"
+            data-act="sync-cloud" hidden></button>
+
     <div class="dash-hero" id="dash-hero">
       <h1 class="dash-hero-title">What are you writing today?</h1>
       <div class="dashboard-search">
@@ -173,6 +177,8 @@
         <span class="toggle-icon" aria-hidden="true">▦</span>
         <span class="toggle-label">Navigator</span>
       </button>
+      <button type="button" class="sync-cloud" id="sync-cloud-project"
+              data-action="sync-cloud" hidden></button>
       <!-- Bringing a file in makes a new script, so it lives on the home page
            under Create, not here. ⌘O still does it from anywhere. -->
       <div class="menu">
@@ -433,31 +439,31 @@
 <input type="file" id="file-input" accept=".json,.fountain,.txt,.spmd,.docx" hidden>
 <input type="file" id="backup-input" accept=".json,application/json" hidden>
 
-<script src="js/config.js?v=132"></script>
-<script src="js/model.js?v=132"></script>
-<script src="js/formats.js?v=132"></script>
-<script src="js/docx.js?v=132"></script>
-<script src="js/store.js?v=132"></script>
-<script src="js/folder.js?v=132"></script>
-<script src="js/drive.js?v=132"></script>
-<script src="js/storage.js?v=132"></script>
-<script src="js/router.js?v=132"></script>
-<script src="js/editor.js?v=132"></script>
-<script src="js/titlepage.js?v=132"></script>
-<script src="js/navigator.js?v=132"></script>
-<script src="js/elements-hud.js?v=132"></script>
-<script src="js/dashboard.js?v=132"></script>
-<script src="js/beatboard.js?v=132"></script>
-<script src="js/contextmenu.js?v=132"></script>
-<script src="js/timeline.js?v=132"></script>
-<script src="js/outline.js?v=132"></script>
-<script src="js/minilanes.js?v=132"></script>
-<script src="js/smarttype.js?v=132"></script>
-<script src="js/notes.js?v=132"></script>
-<script src="js/pitchread.js?v=132"></script>
-<script src="js/pitch.js?v=132"></script>
-<script src="js/scriptnotes.js?v=132"></script>
-<script src="js/app.js?v=132"></script>
+<script src="js/config.js?v=133"></script>
+<script src="js/model.js?v=133"></script>
+<script src="js/formats.js?v=133"></script>
+<script src="js/docx.js?v=133"></script>
+<script src="js/store.js?v=133"></script>
+<script src="js/folder.js?v=133"></script>
+<script src="js/drive.js?v=133"></script>
+<script src="js/storage.js?v=133"></script>
+<script src="js/router.js?v=133"></script>
+<script src="js/editor.js?v=133"></script>
+<script src="js/titlepage.js?v=133"></script>
+<script src="js/navigator.js?v=133"></script>
+<script src="js/elements-hud.js?v=133"></script>
+<script src="js/dashboard.js?v=133"></script>
+<script src="js/beatboard.js?v=133"></script>
+<script src="js/contextmenu.js?v=133"></script>
+<script src="js/timeline.js?v=133"></script>
+<script src="js/outline.js?v=133"></script>
+<script src="js/minilanes.js?v=133"></script>
+<script src="js/smarttype.js?v=133"></script>
+<script src="js/notes.js?v=133"></script>
+<script src="js/pitchread.js?v=133"></script>
+<script src="js/pitch.js?v=133"></script>
+<script src="js/scriptnotes.js?v=133"></script>
+<script src="js/app.js?v=133"></script>
 
 <!-- Offline, and installable as an app. Only when served: a page opened
      straight off the disk has no worker to register. -->
