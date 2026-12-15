@@ -1333,6 +1333,7 @@
         Store.rename(id, name.trim());
         DASH.render();
       },
+      onColour: function (id, hue) { Store.setHue(id, hue); DASH.render(); },
       onDuplicate: function (id) { Store.duplicate(id); DASH.render(); },
       /* Deleting is undoable now — the script moves to the trash and the tally
          beside it goes up — so it no longer stops to ask. */

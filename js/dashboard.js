@@ -59,7 +59,9 @@
      than the whole wheel: any two scripts differ, but nothing clashes. */
   var HUES = [214, 266, 320, 8, 32, 96, 158, 190];
 
-  function hueOf(id) {
+  function hueOf(project) {
+    if (project && typeof project.hue === 'number') return project.hue;
+    var id = String((project && project.id) || '');
     var sum = 0;
     for (var i = 0; i < id.length; i++) sum = (sum * 31 + id.charCodeAt(i)) % 100000;
     return HUES[sum % HUES.length];
@@ -73,7 +75,9 @@
     duplicate: '<rect x="5.8" y="5.8" width="7.7" height="7.7" rx="1.6"/>' +
                '<path d="M10.4 3.2H4a1.3 1.3 0 0 0-1.3 1.3v6.4"/>',
     trash: '<path d="M3.2 4.6h9.6M6.4 4.6V3.2a.9.9 0 0 1 .9-.9h1.4a.9.9 0 0 1 .9.9v1.4"/>' +
-           '<path d="M4.6 4.6l.5 8a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.5-8"/>'
+           '<path d="M4.6 4.6l.5 8a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.5-8"/>',
+    colour: '<circle cx="8" cy="8" r="5.6"/><path d="M8 2.4v11.2"/>' +
+            '<path d="M3.2 5.2h9.6M3.2 10.8h9.6"/>'
   };
 
   function actionButton(act, label, paths, danger) {
@@ -94,14 +98,20 @@
       ? 'Deleted ' + relativeTime(project.trashedAt).toLowerCase()
       : relativeTime(project.updatedAt);
 
+    var sheetLines = '' +
+      '<span class="project-sheet-line is-heading"></span>' +
+      '<span class="project-sheet-line"></span>' +
+      '<span class="project-sheet-line is-short"></span>' +
+      '<span class="project-sheet-line is-dialogue"></span>' +
+      '<span class="project-sheet-line is-dialogue"></span>';
+
+    /* In the list the sheet has shrunk to a dot and has been lifted out to be
+       a control of its own, so the open button is only the words. */
+    var liftSheet = mode === 'rows' && !inTrash;
+
     var face = '' +
-      '<span class="project-sheet" aria-hidden="true">' +
-        '<span class="project-sheet-line is-heading"></span>' +
-        '<span class="project-sheet-line"></span>' +
-        '<span class="project-sheet-line is-short"></span>' +
-        '<span class="project-sheet-line is-dialogue"></span>' +
-        '<span class="project-sheet-line is-dialogue"></span>' +
-      '</span>' +
+      (liftSheet ? '' :
+        '<span class="project-sheet" aria-hidden="true">' + sheetLines + '</span>') +
       '<span class="project-body">' +
         '<span class="project-title">' + escapeHtml(title) + '</span>' +
         '<span class="project-author">' + escapeHtml(author || '—') + '</span>' +
@@ -118,20 +128,83 @@
                 'title="Put this script back in the library">Put Back</button>' +
         '<button type="button" class="icon-button is-danger" data-act="purge" ' +
                 'title="Delete this script for good">Delete Forever</button>'
-      : actionButton('rename', 'Rename', ICONS.rename) +
+      : (mode === 'rows' ? '' : actionButton('colour', 'Change colour', ICONS.colour)) +
+        actionButton('rename', 'Rename', ICONS.rename) +
         actionButton('duplicate', 'Duplicate', ICONS.duplicate) +
         actionButton('delete', 'Move to the trash', ICONS.trash, true);
+
+    /* The dot, lifted out of the open button so that clicking it can mean
+       something of its own. Only in the list, and never in the trash. */
+    var swatch = liftSheet
+      ? '<button type="button" class="project-sheet project-swatch" data-act="colour" ' +
+                'title="Change colour" aria-label="Change the colour of ' +
+                escapeHtml(title) + '">' + sheetLines + '</button>'
+      : '';
 
     return '' +
       '<article class="project-card' + (inTrash ? ' is-trashed' : '') + '"' +
               ' data-id="' + escapeHtml(project.id) + '"' +
-              ' style="--card-hue: ' + hueOf(String(project.id)) + '">' +
+              ' style="--card-hue: ' + hueOf(project) + '">' +
+        swatch +
         (inTrash
           ? '<div class="project-open is-static">' + face + '</div>'
           : '<button type="button" class="project-open" data-act="open" ' +
                     'aria-label="Open ' + escapeHtml(title) + '">' + face + '</button>') +
         '<div class="project-actions">' + actions + '</div>' +
       '</article>';
+  }
+
+  /* --- The colour swatch --------------------------------------------------------
+     Eight colours and a way back to none of them. It is built on demand and
+     thrown away on close, so there is no stale panel holding a project id
+     that has since been deleted. */
+
+  var swatchPop = null;
+  var swatchFor = null;
+
+  function closeSwatch() {
+    if (swatchPop && swatchPop.parentNode) swatchPop.parentNode.removeChild(swatchPop);
+    swatchPop = null;
+    swatchFor = null;
+  }
+
+  function openSwatch(anchorEl, id, current) {
+    /* A second click on the same dot puts it away rather than reopening it. */
+    if (swatchFor === id) { closeSwatch(); return; }
+    closeSwatch();
+
+    var pop = document.createElement('div');
+    pop.className = 'swatch-pop';
+    pop.innerHTML =
+      '<div class="swatch-row">' +
+        HUES.map(function (h) {
+          return '<button type="button" class="swatch" data-hue="' + h + '"' +
+                 (h === current ? ' aria-current="true"' : '') +
+                 ' style="--card-hue: ' + h + '" aria-label="Colour ' + h + '"></button>';
+        }).join('') +
+      '</div>' +
+      '<button type="button" class="swatch-auto" data-hue="auto">Automatic</button>';
+
+    document.body.appendChild(pop);
+
+    /* Under the dot, and nudged back inside the window if it would hang off
+       the right-hand edge. */
+    var box = anchorEl.getBoundingClientRect();
+    var width = pop.offsetWidth;
+    var left = Math.min(box.left, global.innerWidth - width - 10);
+    pop.style.left = Math.max(10, left) + 'px';
+    pop.style.top = (box.bottom + 7) + 'px';
+
+    pop.addEventListener('click', function (e) {
+      var picked = e.target.closest ? e.target.closest('[data-hue]') : null;
+      if (!picked) return;
+      var value = picked.getAttribute('data-hue');
+      closeSwatch();
+      callbacks.onColour(id, value === 'auto' ? null : parseInt(value, 10));
+    });
+
+    swatchPop = pop;
+    swatchFor = id;
   }
 
   /* --- Cards or a list --------------------------------------------------------
@@ -163,6 +236,9 @@
     mode = next;
     try { global.localStorage.setItem(MODE_KEY, mode); } catch (e) { /* no matter */ }
     applyMode();
+    /* The dot is a button in the list and part of the thumbnail in the grid,
+       so the cards are built again rather than only restyled. */
+    D.render();
   }
 
   /* --- The two shelves ---------------------------------------------------------
@@ -412,13 +488,19 @@
 
     /* Anywhere outside the library — or Escape — puts the menu away. */
     document.addEventListener('click', function (e) {
+      /* Clicks inside the swatch are the swatch's own business. */
+      if (swatchPop && swatchPop.contains(e.target)) return;
+      if (swatchPop && !(root.contains(e.target) &&
+          e.target.closest && e.target.closest('[data-act="colour"]'))) {
+        closeSwatch();
+      }
       if (!newMenu || newMenu.hidden) return;
       if (root.contains(e.target)) return;
       closeNewMenu();
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeNewMenu();
+      if (e.key === 'Escape') { closeNewMenu(); closeSwatch(); }
     });
 
     searchInput.addEventListener('input', function () {
@@ -469,6 +551,12 @@
       var cardEl = button.closest('.project-card');
       if (!cardEl) return;
       var id = cardEl.getAttribute('data-id');
+
+      if (act === 'colour') {
+        var entry = Store.list().filter(function (p) { return p.id === id; })[0];
+        openSwatch(button, id, entry && typeof entry.hue === 'number' ? entry.hue : null);
+        return;
+      }
 
       if (act === 'open') callbacks.onOpen(id);
       else if (act === 'rename') callbacks.onRename(id);

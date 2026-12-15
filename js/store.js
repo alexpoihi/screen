@@ -68,6 +68,7 @@
       id: doc.id,
       title: (doc.title || '').trim(),
       author: (doc.author || '').trim(),
+      hue: typeof doc.hue === 'number' ? doc.hue : null,
       createdAt: doc.createdAt || Date.now(),
       updatedAt: doc.updatedAt || Date.now(),
       pages: stats.pages,
@@ -213,6 +214,16 @@
     copy.createdAt = Date.now();
     Store.save(copy);
     return copy;
+  };
+
+  /* null puts it back to the colour the id works out to. Goes through save,
+     so a colour travels to Drive and to the folder like any other edit. */
+  Store.setHue = function (id, hue) {
+    var doc = Store.load(id);
+    if (!doc) return null;
+    doc.hue = typeof hue === 'number' ? hue : null;
+    Store.save(doc);
+    return doc;
   };
 
   Store.rename = function (id, title) {

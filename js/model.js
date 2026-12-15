@@ -1197,6 +1197,10 @@
       id: SW.uid('proj'),
       title: '',
       author: '',
+      /* The colour of the script's dot in the library. Left out until the
+         writer chooses one, and then it is their choice rather than the hash
+         of the id the library falls back on. */
+      hue: null,
       titlePage: SW.newTitlePage(),
       /* Bottom (CONTINUED) and top CONTINUED: over a page break. A production
          draft wants them; a spec script is usually cleaner without. */
@@ -1282,6 +1286,7 @@
     if (typeof raw.updatedAt === 'number') doc.updatedAt = raw.updatedAt;
     doc.title = typeof raw.title === 'string' ? raw.title : '';
     doc.author = typeof raw.author === 'string' ? raw.author : '';
+    doc.hue = typeof raw.hue === 'number' ? raw.hue : null;
 
     if (Array.isArray(raw.beats)) {
       doc.beats = raw.beats
