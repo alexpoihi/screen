@@ -205,7 +205,7 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
    follows from the viewBox. */
 .logo-mark-wide {
   flex: 0 0 auto;
-  width: 45px;
+  width: 34px;
   height: auto;
 }
 
@@ -570,10 +570,16 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 }
 
 .project-card:hover {
+  background: var(--surface);
   border-color: var(--accent-line);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
+
+/* The parts of the card that are buttons in their own right hand the colour
+   back to the card, so one hover greys one whole thing. */
+.project-card:hover .project-open,
+.project-card .project-open:hover { background: transparent; }
 
 .project-open {
   display: block;
@@ -973,18 +979,18 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 .sync-cloud {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 12px;
   cursor: pointer;
   transition: background 0.12s, border-color 0.12s;
 }
 
 .sync-cloud[hidden] { display: none; }
-.sync-cloud svg { width: 20px; height: 20px; }
+.sync-cloud svg { width: 40px; height: 40px; }
 
 .sync-cloud.is-ok { color: var(--ok, #3f8f5f); }
 .sync-cloud.is-ok:hover {
