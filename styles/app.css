@@ -44,10 +44,46 @@ body {
    colour on it is the live tab. `relative` is what lets the title sit dead
    centre of the window rather than wherever the two groups leave room. */
 .toolbar {
-  position: relative;
-  height: 46px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  height: auto;
+  padding: 0;
   background: var(--raised);
   border-bottom: 1px solid var(--rail-line);
+}
+
+/* Each row behaves the way the toolbar used to on its own. */
+.toolbar-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+}
+
+/* What the script is: its name, who wrote it, and the two things that act on
+   the project as a whole rather than on the view you happen to be in. */
+.toolbar-row.is-identity {
+  height: 50px;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+/* What you are doing to it. Shorter, because the tabs carry their own weight
+   and a second full-height bar would read as a second application. */
+.toolbar-row.is-views { height: 40px; }
+
+/* Narrow enough and half the window is no longer half a row: the mark and
+   Export would be underneath the name. It gives up being centred before it
+   gives up being readable. */
+@media (max-width: 820px) {
+  .toolbar-group.titles {
+    position: static;
+    transform: none;
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 }
 
 .statusbar {
@@ -147,7 +183,7 @@ input[type="text"]:focus {
   left: 50%;
   transform: translateX(-50%);
   gap: 0;
-  width: 340px;
+  width: 50%;
   padding: 3px;
   background: var(--rail);
   border: 1px solid var(--rail-line);
@@ -1440,24 +1476,89 @@ input[type="text"]:focus {
   color: var(--text-faint);
 }
 
-/* Narrow enough that the centred title would meet the tabs: drop the author,
-   then the title, before anything touches the navigation. */
-@media (max-width: 1280px) {
-  .toolbar-group.titles { width: 210px; }
-  #doc-author { display: none; }
+/* The name used to share a row with the tabs, so it shrank and then dropped
+   its author to keep out of their way. It has a row of its own now and the
+   tabs cannot reach it, so it keeps its half of the window and its author
+   until the window is genuinely narrow — see the rule by .toolbar-row. */
+
+@media (max-width: 1100px) {
+  .hint { display: none; }
+  .toggle .toggle-label { display: none; }
+  .navigator { flex-basis: 210px; }
+  .minilanes { --ml-label: 74px; }
 }
 
-/* The word beside the mark pushes the tabs along, and below this the tabs
-   would reach the centred title. The mark alone still goes home. */
-@media (max-width: 1340px) {
+/* Below this the author has nowhere useful to go. */
+@media (max-width: 620px) {
+  #doc-author { display: none; }
   .brand-home .wordmark { display: none; }
   .brand-home { padding: 4px 6px; }
 }
 
-@media (max-width: 1100px) {
-  .hint { display: none; }
-  .toolbar-group.titles { width: 160px; }
-  .toggle .toggle-label { display: none; }
-  .navigator { flex-basis: 210px; }
-  .minilanes { --ml-label: 74px; }
+/* --- The installed app's title bar -------------------------------------------
+   Asked for in the manifest with display_override: window-controls-overlay.
+   Chrome then stops drawing its own title bar and hands the page the strip
+   beside the minimise and close buttons, which is where a desktop app would
+   keep a sync indicator. env(titlebar-area-*) is the room actually left over
+   once those buttons are placed — it is not the full window width, and on a
+   Mac it starts to the right of the traffic lights.
+
+   None of this applies in a browser tab: without the overlay the media query
+   never matches and the strip is not rendered at all. */
+
+.titlebar { display: none; }
+
+@media (display-mode: window-controls-overlay) {
+  .titlebar {
+    position: fixed;
+    left: env(titlebar-area-x, 0px);
+    top: env(titlebar-area-y, 0px);
+    width: env(titlebar-area-width, 100%);
+    height: env(titlebar-area-height, 38px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 0 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    z-index: 40;
+    user-select: none;
+    /* The strip is the window's drag handle now that Chrome's has gone. */
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  .titlebar-name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text-dim);
+  }
+
+  /* Anything clickable has to opt out of the drag or the click never lands. */
+  .titlebar button {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+
+  /* Smaller than the in-page clouds: a title bar is about 38px tall. */
+  .titlebar .sync-cloud {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .titlebar .sync-cloud svg { width: 22px; height: 22px; }
+
+  /* The views start below the strip rather than underneath it. Qualified with
+     body on purpose: views.css sets `.view { inset: 0 }` and loads after this
+     file, so a bare `.view` here would lose the cascade and the strip would end
+     up sitting on top of the rail. */
+  body .view { top: env(titlebar-area-height, 38px); }
+
+  /* One cloud is enough. The two in the page stand down for the one up top —
+     the library's especially, which is fixed to the same corner. */
+  #sync-cloud-library,
+  #sync-cloud-project { display: none !important; }
 }

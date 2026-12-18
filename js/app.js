@@ -939,7 +939,8 @@
   }
 
   function paintCloud(info) {
-    var buttons = [$('sync-cloud-library'), $('sync-cloud-project')];
+    var buttons = [$('sync-cloud-library'), $('sync-cloud-project'),
+                   $('sync-cloud-titlebar')];
     var hide = !info || info.state === 'unsupported';
 
     var bad = !hide && (info.state === 'off' || info.state === 'blocked' ||

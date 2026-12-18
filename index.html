@@ -5,17 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Screen.</title>
 <meta name="description" content="Write screenplays. Your scripts stay on your own computer.">
-<meta name="theme-color" content="#2f6db0">
+<meta name="theme-color" content="#e9e7e2">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles/theme.css?v=134">
-<link rel="stylesheet" href="styles/app.css?v=134">
-<link rel="stylesheet" href="styles/views.css?v=134">
-<link rel="stylesheet" href="styles/screenplay.css?v=134">
+<link rel="stylesheet" href="styles/theme.css?v=138">
+<link rel="stylesheet" href="styles/app.css?v=138">
+<link rel="stylesheet" href="styles/views.css?v=138">
+<link rel="stylesheet" href="styles/screenplay.css?v=138">
 </head>
 <body data-view="dashboard">
+
+<!-- The installed app's own title bar. Chrome hands the strip beside the
+     window buttons to the page, so the cloud sits where a desktop app would
+     keep it. In a browser tab this is not rendered at all. -->
+<div class="titlebar" id="titlebar">
+  <span class="titlebar-name">Screen<span class="wordmark-dot">.</span></span>
+  <button type="button" class="sync-cloud" id="sync-cloud-titlebar"
+          data-action="sync-cloud" hidden></button>
+</div>
 
 <!-- The logo's gradient, defined once and referenced by every mark below. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -141,55 +150,64 @@
 <!-- ===================== Project ===================== -->
 <section class="view view-project" id="view-project" hidden>
 
+  <!-- Two rows: what this script is, and then what you are doing to it. -->
   <header class="toolbar" id="toolbar">
-    <!-- The app's own mark, which is the way home. -->
-    <div class="toolbar-group">
-      <button type="button" class="brand-home" data-action="library"
-              title="Back to your scripts" aria-label="Back to your scripts">
-        <svg class="logo-mark" width="23" height="23" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="9" width="26" height="3.4" rx="1.7" fill="url(#logo-g)"/><rect x="3" y="15.6" width="18" height="3.4" rx="1.7" fill="url(#logo-g)" opacity=".42"/><rect x="9.5" y="22.2" width="13" height="3.4" rx="1.7" fill="url(#logo-g)" opacity=".42"/></svg>
-        <span class="wordmark">Screen<span class="wordmark-dot">.</span></span>
-      </button>
-    </div>
 
-    <nav class="view-tabs" aria-label="Project views">
-      <button type="button" class="view-tab" data-view="notes">Notes</button>
-      <button type="button" class="view-tab" data-view="beats">Beat Board</button>
-      <button type="button" class="view-tab" data-view="outline">Outline</button>
-      <button type="button" class="view-tab" data-view="script">Script</button>
-      <button type="button" class="view-tab" data-view="pitch">Pitch</button>
-    </nav>
+    <div class="toolbar-row is-identity">
+      <!-- The app's own mark, which is the way home. -->
+      <div class="toolbar-group">
+        <button type="button" class="brand-home" data-action="library"
+                title="Back to your scripts" aria-label="Back to your scripts">
+          <svg class="logo-mark" width="23" height="23" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="9" width="26" height="3.4" rx="1.7" fill="url(#logo-g)"/><rect x="3" y="15.6" width="18" height="3.4" rx="1.7" fill="url(#logo-g)" opacity=".42"/><rect x="9.5" y="22.2" width="13" height="3.4" rx="1.7" fill="url(#logo-g)" opacity=".42"/></svg>
+          <span class="wordmark">Screen<span class="wordmark-dot">.</span></span>
+        </button>
+      </div>
 
-    <div class="toolbar-group titles">
-      <input id="doc-title" type="text" placeholder="Untitled" aria-label="Script title"
-             title="The title page's title — press Enter to open it there" spellcheck="false">
-      <input id="doc-author" type="text" placeholder="Author" aria-label="Author"
-             title="The title page's author — press Enter to open it there" spellcheck="false">
-    </div>
+      <div class="toolbar-group titles">
+        <input id="doc-title" type="text" placeholder="Untitled" aria-label="Script title"
+               title="The title page's title — press Enter to open it there" spellcheck="false">
+        <input id="doc-author" type="text" placeholder="Author" aria-label="Author"
+               title="The title page's author — press Enter to open it there" spellcheck="false">
+      </div>
 
-    <div class="toolbar-group right">
-      <button type="button" class="toggle script-only" data-action="toggle-title-page"
-              id="btn-title-page" aria-pressed="false" title="Show or hide the title page">
-        <span class="toggle-icon" aria-hidden="true">▤</span>
-        <span class="toggle-label">Title Page</span>
-      </button>
-      <button type="button" class="toggle script-only" data-action="toggle-navigator"
-              id="btn-navigator" aria-pressed="false" title="Show or hide the Navigator">
-        <span class="toggle-icon" aria-hidden="true">▦</span>
-        <span class="toggle-label">Navigator</span>
-      </button>
-      <button type="button" class="sync-cloud" id="sync-cloud-project"
-              data-action="sync-cloud" hidden></button>
-      <!-- Bringing a file in makes a new script, so it lives on the home page
-           under Create, not here. ⌘O still does it from anywhere. -->
-      <div class="menu">
-        <button type="button" data-action="export-menu" aria-haspopup="true" aria-expanded="false">Export ▾</button>
-        <div class="menu-list" id="export-menu" hidden>
-          <button type="button" data-action="export-pdf">Print / PDF…</button>
-          <button type="button" data-action="export-fountain">Fountain (.fountain)</button>
-          <button type="button" data-action="export-txt">Plain text (.txt)</button>
-          <button type="button" data-action="export-pitch">Pitch (.txt)</button>
-          <button type="button" data-action="export-json">Project (.json)</button>
+      <div class="toolbar-group right">
+        <button type="button" class="sync-cloud" id="sync-cloud-project"
+                data-action="sync-cloud" hidden></button>
+        <!-- Bringing a file in makes a new script, so it lives on the home page
+             under Create, not here. ⌘O still does it from anywhere. -->
+        <div class="menu">
+          <button type="button" data-action="export-menu" aria-haspopup="true" aria-expanded="false">Export ▾</button>
+          <div class="menu-list" id="export-menu" hidden>
+            <button type="button" data-action="export-pdf">Print / PDF…</button>
+            <button type="button" data-action="export-fountain">Fountain (.fountain)</button>
+            <button type="button" data-action="export-txt">Plain text (.txt)</button>
+            <button type="button" data-action="export-pitch">Pitch (.txt)</button>
+            <button type="button" data-action="export-json">Project (.json)</button>
+          </div>
         </div>
+      </div>
+    </div>
+
+    <div class="toolbar-row is-views">
+      <nav class="view-tabs" aria-label="Project views">
+        <button type="button" class="view-tab" data-view="notes">Notes</button>
+        <button type="button" class="view-tab" data-view="beats">Beat Board</button>
+        <button type="button" class="view-tab" data-view="outline">Outline</button>
+        <button type="button" class="view-tab" data-view="script">Script</button>
+        <button type="button" class="view-tab" data-view="pitch">Pitch</button>
+      </nav>
+
+      <div class="toolbar-group right">
+        <button type="button" class="toggle script-only" data-action="toggle-title-page"
+                id="btn-title-page" aria-pressed="false" title="Show or hide the title page">
+          <span class="toggle-icon" aria-hidden="true">▤</span>
+          <span class="toggle-label">Title Page</span>
+        </button>
+        <button type="button" class="toggle script-only" data-action="toggle-navigator"
+                id="btn-navigator" aria-pressed="false" title="Show or hide the Navigator">
+          <span class="toggle-icon" aria-hidden="true">▦</span>
+          <span class="toggle-label">Navigator</span>
+        </button>
       </div>
     </div>
   </header>
@@ -439,31 +457,31 @@
 <input type="file" id="file-input" accept=".json,.fountain,.txt,.spmd,.docx" hidden>
 <input type="file" id="backup-input" accept=".json,application/json" hidden>
 
-<script src="js/config.js?v=134"></script>
-<script src="js/model.js?v=134"></script>
-<script src="js/formats.js?v=134"></script>
-<script src="js/docx.js?v=134"></script>
-<script src="js/store.js?v=134"></script>
-<script src="js/folder.js?v=134"></script>
-<script src="js/drive.js?v=134"></script>
-<script src="js/storage.js?v=134"></script>
-<script src="js/router.js?v=134"></script>
-<script src="js/editor.js?v=134"></script>
-<script src="js/titlepage.js?v=134"></script>
-<script src="js/navigator.js?v=134"></script>
-<script src="js/elements-hud.js?v=134"></script>
-<script src="js/dashboard.js?v=134"></script>
-<script src="js/beatboard.js?v=134"></script>
-<script src="js/contextmenu.js?v=134"></script>
-<script src="js/timeline.js?v=134"></script>
-<script src="js/outline.js?v=134"></script>
-<script src="js/minilanes.js?v=134"></script>
-<script src="js/smarttype.js?v=134"></script>
-<script src="js/notes.js?v=134"></script>
-<script src="js/pitchread.js?v=134"></script>
-<script src="js/pitch.js?v=134"></script>
-<script src="js/scriptnotes.js?v=134"></script>
-<script src="js/app.js?v=134"></script>
+<script src="js/config.js?v=138"></script>
+<script src="js/model.js?v=138"></script>
+<script src="js/formats.js?v=138"></script>
+<script src="js/docx.js?v=138"></script>
+<script src="js/store.js?v=138"></script>
+<script src="js/folder.js?v=138"></script>
+<script src="js/drive.js?v=138"></script>
+<script src="js/storage.js?v=138"></script>
+<script src="js/router.js?v=138"></script>
+<script src="js/editor.js?v=138"></script>
+<script src="js/titlepage.js?v=138"></script>
+<script src="js/navigator.js?v=138"></script>
+<script src="js/elements-hud.js?v=138"></script>
+<script src="js/dashboard.js?v=138"></script>
+<script src="js/beatboard.js?v=138"></script>
+<script src="js/contextmenu.js?v=138"></script>
+<script src="js/timeline.js?v=138"></script>
+<script src="js/outline.js?v=138"></script>
+<script src="js/minilanes.js?v=138"></script>
+<script src="js/smarttype.js?v=138"></script>
+<script src="js/notes.js?v=138"></script>
+<script src="js/pitchread.js?v=138"></script>
+<script src="js/pitch.js?v=138"></script>
+<script src="js/scriptnotes.js?v=138"></script>
+<script src="js/app.js?v=138"></script>
 
 <!-- Offline, and installable as an app. Only when served: a page opened
      straight off the disk has no worker to register. -->

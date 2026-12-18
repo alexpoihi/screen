@@ -6,9 +6,13 @@
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
   "orientation": "any",
   "background_color": "#f1f1f0",
-  "theme_color": "#2f6db0",
+  "theme_color": "#e9e7e2",
   "categories": [
     "productivity"
   ],
