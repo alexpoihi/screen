@@ -979,18 +979,18 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 .sync-cloud {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background 0.12s, border-color 0.12s;
 }
 
 .sync-cloud[hidden] { display: none; }
-.sync-cloud svg { width: 40px; height: 40px; }
+.sync-cloud svg { width: 28px; height: 28px; }
 
 .sync-cloud.is-ok { color: var(--ok, #3f8f5f); }
 .sync-cloud.is-ok:hover {
