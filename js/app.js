@@ -995,10 +995,9 @@
           ? '1 script read in from Drive'
           : result.pulled + ' scripts read in from Drive', true);
       }
-      global.alert('Your scripts are now kept in a folder called \u201c' +
-        DRIVE.state().name + '\u201d in your Google Drive, saved as you write.' +
-        '\n\nScreen can only see the files it puts there \u2014 the rest of ' +
-        'your Drive stays private to it.');
+      /* No dialogue to dismiss. The cloud turning green says the same thing
+         without stopping the writer, and Settings has the words for anyone
+         who wants them. */
     });
   }
 
