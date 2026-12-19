@@ -1399,6 +1399,10 @@
         DRIVE.pick().then(function (ids) {
           if (!ids.length) return null;
           return DRIVE.adopt(ids).then(function (result) {
+            /* Adopting moves files into the folder, so the count that was
+               true a moment ago no longer is. */
+            return DRIVE.reconcile().then(function () { return result; });
+          }).then(function (result) {
             DASH.render();
             var said = result.added
               ? (result.added === 1

@@ -497,14 +497,23 @@
     return requestToken().then(function (access) {
       return loadPicker().then(function () {
         return new Promise(function (resolve) {
+          /* Neither a type filter nor a starting folder, and both for the
+             same reason: either one can hide the very file being looked for.
+
+             Drive does not reliably record a .json as application/json — how
+             it was put there decides, and text/plain and
+             application/octet-stream are both common — so filtering on that
+             empties the picker.
+
+             The folder is worse. Under drive.file the app can only see what
+             it made, so a Screen folder created by hand is invisible to it
+             and it will have quietly made a second one of its own. Opening
+             the picker in that folder shows the empty one. Picking anywhere
+             in Drive and letting adopt move the file in is what untangles
+             that, so the whole of Drive is offered. */
           var view = new global.google.picker.DocsView(global.google.picker.ViewId.DOCS)
-            .setMimeTypes('application/json')
             .setIncludeFolders(true)
             .setSelectFolderEnabled(false);
-
-          /* Open where the scripts live, but let them go elsewhere for one
-             that never made it into the folder. */
-          if (folderId) view.setParent(folderId);
 
           var picker = new global.google.picker.PickerBuilder()
             .addView(view)
