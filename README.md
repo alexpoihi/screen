@@ -475,6 +475,31 @@ The client ID is not a secret. Browser OAuth clients are public by design, which
 is why Google has you pin one to a list of origins instead — a copy of the ID on
 another domain will not work.
 
+### Taking in a script already in Drive
+
+A file you put in the Drive folder yourself is invisible to Screen — see the
+scope note below. **Add from Drive…** in Settings is the way round it: Google's
+own picker hands the app that one file, which is the second thing `drive.file`
+allows. Screen then reads it, claims it, and moves it into the `Screen` folder,
+so from that moment it is an ordinary member of the library — saved over in
+place rather than copied, and picked up by every other machine you sign in on.
+
+A script written by Screen elsewhere keeps its own id and comes back as itself
+rather than as a second copy. If that id is already here, it comes in under a
+new one instead of overwriting anything.
+
+The button needs an API key, separate from the OAuth client ID:
+
+1. **APIs & Services → Library**, search **Google Picker API**, enable it.
+2. **Credentials → Create credentials → API key.**
+3. **Restrict the key.** Under *Application restrictions* choose **Websites**
+   and list the same origins as the OAuth client. Under *API restrictions*
+   limit it to the Picker API. The key ships in the page like the client ID,
+   so the restriction is what protects it.
+4. Put it in `drivePickerApiKey` in `js/config.js`.
+
+Leave it empty and the button never appears; everything else works as before.
+
 ### What it can see
 
 The scope is `drive.file`, the narrowest Drive offers: Screen can read and write

@@ -1395,6 +1395,25 @@
           }
         });
       },
+      onDrivePick: function () {
+        DRIVE.pick().then(function (ids) {
+          if (!ids.length) return null;
+          return DRIVE.adopt(ids).then(function (result) {
+            DASH.render();
+            var said = result.added
+              ? (result.added === 1
+                  ? '\u201c' + result.titles[0] + '\u201d is now part of your library.'
+                  : result.added + ' scripts are now part of your library.')
+              : '';
+            var trouble = result.failed
+              ? (said ? '\n\n' : '') + result.failed +
+                (result.failed === 1 ? ' file was not a Screen script.'
+                                     : ' files were not Screen scripts.')
+              : '';
+            if (said || trouble) global.alert(said + trouble);
+          });
+        });
+      },
       onDriveChange: changeDrive,
       onFolderConnect: connectFolder,
       onFolderReconnect: function () { FOLDER.reconnect().then(afterFolder); },

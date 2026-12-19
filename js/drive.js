@@ -29,6 +29,7 @@
   var D = SW.drive = {};
 
   var GIS_SRC = 'https://accounts.google.com/gsi/client';
+  var GAPI_SRC = 'https://apis.google.com/js/api.js';
   var SCOPE = 'https://www.googleapis.com/auth/drive.file';
   var API = 'https://www.googleapis.com/drive/v3';
   var UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
@@ -46,6 +47,7 @@
   var cfg = (SW.config || {});
   var clientId = cfg.driveClientId || '';
   var folderName = cfg.driveFolderName || 'Screen';
+  var pickerKey = cfg.drivePickerApiKey || '';
 
   var token = null;          /* { value: string, expires: ms epoch } */
   var tokenClient = null;
@@ -70,6 +72,10 @@
   D.supported = secure && !!clientId;
   if (!D.supported) state = 'unsupported';
 
+  /* Picking needs a key of its own, so it can be configured — or not —
+     separately from sync itself. */
+  D.canPick = function () { return D.supported && !!pickerKey && state === 'on'; };
+
   /* --- Telling the app ------------------------------------------------------ */
 
   D.onChange = function (fn) { if (typeof fn === 'function') listeners.push(fn); };
@@ -79,7 +85,8 @@
       state: state, detail: detail, name: folderName, busy: busy > 0,
       /* null until the folder has been looked in. A count of 0 is a fact
          worth reporting, and quite different from not having looked. */
-      seen: seen
+      seen: seen,
+      canPick: D.canPick()
     };
   };
 
@@ -447,6 +454,144 @@
         setState('error', err && err.message ? err.message : 'could not read the Drive folder');
         return null;
       });
+  };
+
+  /* --- Adopting a script already in Drive ---------------------------------------
+     drive.file grants access to two kinds of file: the ones this app made, and
+     the ones the writer hands it through Google's own picker. Everything above
+     is about the first kind. This is the second, and it is the only way a file
+     put in the folder by hand can ever be read — short of asking to read the
+     whole of someone's Drive, which is not a trade worth making for this.
+
+     Picking is only half of it. The file is then stamped as ours and moved
+     into the Screen folder, so from that moment it is an ordinary member of
+     the library: saved over in place rather than copied, and found by the
+     reconcile on every other machine. */
+
+  function loadPicker() {
+    if (global.google && global.google.picker) return Promise.resolve();
+
+    return new Promise(function (resolve, reject) {
+      function ready() {
+        global.gapi.load('picker', {
+          callback: function () { resolve(); },
+          onerror: function () { reject(new Error('the Drive picker could not start')); }
+        });
+      }
+      if (global.gapi && global.gapi.load) { ready(); return; }
+
+      var tag = document.createElement('script');
+      tag.src = GAPI_SRC;
+      tag.async = true;
+      tag.onload = ready;
+      tag.onerror = function () { reject(new Error('the Drive picker could not be loaded')); };
+      document.head.appendChild(tag);
+    });
+  }
+
+  /* Resolves with the ids the writer chose, or an empty list if they closed
+     it. Needs a click behind it, like everything else Google opens. */
+  D.pick = function () {
+    if (!D.canPick()) return Promise.resolve([]);
+
+    return requestToken().then(function (access) {
+      return loadPicker().then(function () {
+        return new Promise(function (resolve) {
+          var view = new global.google.picker.DocsView(global.google.picker.ViewId.DOCS)
+            .setMimeTypes('application/json')
+            .setIncludeFolders(true)
+            .setSelectFolderEnabled(false);
+
+          /* Open where the scripts live, but let them go elsewhere for one
+             that never made it into the folder. */
+          if (folderId) view.setParent(folderId);
+
+          var picker = new global.google.picker.PickerBuilder()
+            .addView(view)
+            .enableFeature(global.google.picker.Feature.MULTISELECT_ENABLED)
+            .setOAuthToken(access)
+            .setDeveloperKey(pickerKey)
+            .setTitle('Choose a script to add to Screen')
+            .setCallback(function (data) {
+              var action = data[global.google.picker.Response.ACTION];
+              if (action === global.google.picker.Action.PICKED) {
+                resolve((data[global.google.picker.Response.DOCUMENTS] || [])
+                  .map(function (d) { return d[global.google.picker.Document.ID]; }));
+              } else if (action === global.google.picker.Action.CANCEL) {
+                resolve([]);
+              }
+            })
+            .build();
+
+          picker.setVisible(true);
+        });
+      });
+    }).catch(function (err) {
+      setState('error', err && err.message ? err.message : 'the picker would not open');
+      return [];
+    });
+  };
+
+  /* One picked file, taken into the library and claimed in Drive. */
+  function adoptOne(fileId) {
+    return call(API + '/files/' + encodeURIComponent(fileId) +
+                '?fields=id,name,parents')
+      .then(function (meta) {
+        return call(API + '/files/' + encodeURIComponent(fileId) + '?alt=media', { raw: true })
+          .then(function (response) { return response.json(); })
+          .then(function (raw) {
+            if (!raw || typeof raw !== 'object') {
+              throw new Error((meta.name || 'That file') + ' is not a Screen script');
+            }
+
+            var doc = SW.sanitizeDoc(raw);
+
+            /* Keep the script's own identity where it can be kept: a file
+               written by Screen elsewhere is the same script coming home, not
+               a second copy of it. A collision with something already here
+               gets a new id instead of overwriting it. */
+            var taken = {};
+            Store.list().forEach(function (p) { taken[p.id] = true; });
+            Store.listTrash().forEach(function (p) { taken[p.id] = true; });
+            if (!doc.id || taken[doc.id]) doc.id = SW.uid('proj');
+
+            /* Claim it, and bring it in with the others. */
+            var move = folderId && meta.parents && meta.parents.indexOf(folderId) === -1
+              ? '&addParents=' + encodeURIComponent(folderId) +
+                '&removeParents=' + encodeURIComponent(meta.parents.join(','))
+              : '';
+
+            return call(API + '/files/' + encodeURIComponent(fileId) + '?fields=id' + move, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ appProperties: { screenId: doc.id } })
+            }).then(function () {
+              fileIds[doc.id] = fileId;
+              saveFileIds();
+              /* Already in Drive and already stamped, so this must not bounce
+                 straight back out as a fresh upload. */
+              applying = true;
+              try { Store.save(doc, true); } finally { applying = false; }
+              return doc;
+            });
+          });
+      });
+  }
+
+  /* Returns { added, failed, titles }. One bad file does not stop the rest. */
+  D.adopt = function (ids) {
+    var added = [], failed = 0;
+
+    return (ids || []).reduce(function (chain, id) {
+      return chain.then(function () {
+        return adoptOne(id)
+          .then(function (doc) { added.push(SW.docTitleOrDefault(doc)); })
+          .catch(function () { failed++; });
+      });
+    }, Promise.resolve()).then(function () {
+      if (added.length) { seen = null; tell(); }
+      return { added: added.length, failed: failed, titles: added };
+    });
   };
 
   /* --- Connecting -------------------------------------------------------------- */

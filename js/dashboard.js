@@ -443,6 +443,11 @@
           escapeHtml(info.name) + '</strong> · ' + found + '</span>' +
         '<button type="button" class="link-button" data-act="drive-check" ' +
                 'title="Look in the Drive folder again now">Check now</button>' +
+        (info.canPick
+          ? '<button type="button" class="link-button" data-act="drive-pick" ' +
+                    'title="Take a script already in your Drive into Screen">' +
+            'Add from Drive…</button>'
+          : '') +
         '<button type="button" class="link-button" data-act="drive-change" ' +
                 'title="Stop syncing this browser to Google Drive">Stop…</button>';
     } else if (info.state === 'blocked') {
@@ -559,6 +564,7 @@
       if (act === 'upload') { callbacks.onUpload(); return; }
       if (act === 'drive-connect') { callbacks.onDriveConnect(); return; }
       if (act === 'drive-check') { callbacks.onDriveCheck(); return; }
+      if (act === 'drive-pick') { callbacks.onDrivePick(); return; }
       if (act === 'drive-change') { callbacks.onDriveChange(); return; }
       if (act === 'folder-connect') { callbacks.onFolderConnect(); return; }
       if (act === 'folder-reconnect') { callbacks.onFolderReconnect(); return; }
