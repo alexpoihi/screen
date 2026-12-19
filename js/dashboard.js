@@ -330,15 +330,36 @@
       var fromDrive = SW.drive && SW.drive.pickable && SW.drive.pickable();
 
       grid.innerHTML =
-        '<div class="dashboard-empty">' +
-          '<h2>No current projects.</h2>' +
-          '<button type="button" class="primary" data-act="new-first">' +
-            'Create a new project</button>' +
+        '<div class="dashboard-empty is-opening">' +
+          '<h2 class="empty-head">No current projects.</h2>' +
+
+          '<button type="button" class="empty-main" data-act="new-first">' +
+            '<span class="empty-main-mark" aria-hidden="true">+</span>' +
+            '<span>Create a new project</span>' +
+          '</button>' +
+
           '<div class="empty-choices">' +
-            '<button type="button" data-act="upload">Choose a file</button>' +
+            '<button type="button" class="empty-tile" data-act="upload">' +
+              '<svg class="empty-tile-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+                '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>' +
+                '<path d="M14 3v5h5"/>' +
+                '<path d="M12 17v-5M9.6 14.4L12 12l2.4 2.4"/>' +
+              '</svg>' +
+              '<span class="empty-tile-name">Choose a file</span>' +
+              '<span class="empty-tile-note">From this computer</span>' +
+            '</button>' +
+
             (fromDrive
               ? '<span class="empty-or">or</span>' +
-                '<button type="button" data-act="drive-pick">Add from Drive</button>'
+                '<button type="button" class="empty-tile" data-act="drive-pick">' +
+                  '<svg class="empty-tile-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+                    '<path d="M17.5 18H7a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.6 1.5' +
+                            'A3.75 3.75 0 0 1 17.5 18z"/>' +
+                    '<path d="M12 21v-7M9.6 16.4L12 14l2.4 2.4"/>' +
+                  '</svg>' +
+                  '<span class="empty-tile-name">Add from Drive</span>' +
+                  '<span class="empty-tile-note">Already in Google Drive</span>' +
+                '</button>'
               : '') +
           '</div>' +
         '</div>';
@@ -446,9 +467,19 @@
                 (info.seen.files === 1 ? '</strong> script' : '</strong> scripts') + ' in there';
       }
 
+      /* A link to the folder itself, because there is no other way to be
+         sure which folder of that name the app actually means. Move it
+         wherever you like in Drive — the id, and so this link, follow it. */
+      var where = info.folderId
+        ? '<a class="link-button" target="_blank" rel="noopener" ' +
+             'href="https://drive.google.com/drive/folders/' +
+             encodeURIComponent(info.folderId) + '" ' +
+             'title="Open this exact folder in Drive"><strong>' +
+             escapeHtml(info.name) + '</strong></a>'
+        : '<strong>' + escapeHtml(info.name) + '</strong>';
+
       html = '<span class="folder-dot is-on" aria-hidden="true"></span>' +
-        '<span class="folder-where">Syncing to <strong>' +
-          escapeHtml(info.name) + '</strong> · ' + found + '</span>' +
+        '<span class="folder-where">Syncing to ' + where + ' · ' + found + '</span>' +
         '<button type="button" class="link-button" data-act="drive-check" ' +
                 'title="Look in the Drive folder again now">Check now</button>' +
         (info.canPick

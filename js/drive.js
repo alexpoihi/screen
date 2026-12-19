@@ -90,7 +90,10 @@
       /* null until the folder has been looked in. A count of 0 is a fact
          worth reporting, and quite different from not having looked. */
       seen: seen,
-      canPick: D.canPick()
+      canPick: D.canPick(),
+      /* Drive keeps a folder's id when it is moved, so this link stays true
+         wherever the writer decides the folder should live. */
+      folderId: folderId
     };
   };
 
@@ -259,6 +262,23 @@
   /* Find the folder, or make it. The id is remembered, but checked — a folder
      the writer dragged to the bin should not take the next month of work with
      it in silence. */
+  /* Of several folders wearing the same name, the one with the most scripts
+     in it. A tie goes to the first, which is the oldest. */
+  function pickFullest(files) {
+    return files.reduce(function (chain, f) {
+      return chain.then(function (best) {
+        return query("'" + f.id + "' in parents and trashed=false", 'files(id)')
+          .then(function (res) {
+            var n = ((res && res.files) || []).length;
+            return (!best || n > best.n) ? { id: f.id, n: n } : best;
+          })
+          .catch(function () { return best; });
+      });
+    }, Promise.resolve(null)).then(function (best) {
+      return best ? best.id : files[0].id;
+    });
+  }
+
   function ensureFolder() {
     var known = readJson(FOLDER_KEY, null);
 
@@ -275,8 +295,11 @@
                    folderName.replace(/'/g, "\\'") + "' and trashed=false",
                    'files(id,name)')
         .then(function (res) {
-          var found = res && res.files && res.files[0];
-          if (found) return found.id;
+          var files = (res && res.files) || [];
+          /* More than one of its own folders by this name should not happen,
+             but if it has, the one holding scripts is the real one. */
+          if (files.length === 1) return files[0].id;
+          if (files.length > 1) return pickFullest(files);
 
           return call(API + '/files?fields=id', {
             method: 'POST',
