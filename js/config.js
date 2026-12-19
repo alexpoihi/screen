@@ -20,7 +20,7 @@
        A separate thing from the client ID above, and also public: it is
        restricted by the websites allowed to use it, not by being secret.
        Leave it empty and the button to do that never appears. */
-    drivePickerApiKey: '',
+    drivePickerApiKey: 'AIzaSyAtSJCj9GEb14NFjPYqavbE47N-3_lr8Yk',
 
     /* The folder Screen makes in your Drive and keeps the scripts in. */
     driveFolderName: 'Screen'
