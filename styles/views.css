@@ -476,6 +476,10 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
    against the top of the window. */
 .dash-hero[hidden] + .dashboard-body { padding-top: 34px; }
 
+/* ...and the cloud is fixed to that corner, so the row that would otherwise
+   run underneath it gives up the width the cloud occupies. */
+.dash-hero[hidden] + .dashboard-body .dash-listbar { padding-right: 58px; }
+
 .dash-listbar {
   display: flex;
   align-items: center;
@@ -982,8 +986,8 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
   width: 34px;
   height: 34px;
   padding: 0;
-  background: transparent;
-  border: 1px solid transparent;
+  background: var(--rail);
+  border: 1px solid var(--rail-line);
   border-radius: 10px;
   cursor: pointer;
   transition: background 0.12s, border-color 0.12s;
