@@ -59,6 +59,7 @@
   var chain = Promise.resolve();
   var listeners = [];
   var busy = 0;             /* uploads in flight, for the cloud in the corner */
+  var seen = null;          /* what the last look at the folder found */
 
   /* Google will not run OAuth from a page served off the disk, and localhost
      is the one insecure origin it makes an exception for. */
@@ -74,7 +75,12 @@
   D.onChange = function (fn) { if (typeof fn === 'function') listeners.push(fn); };
 
   D.state = function () {
-    return { state: state, detail: detail, name: folderName, busy: busy > 0 };
+    return {
+      state: state, detail: detail, name: folderName, busy: busy > 0,
+      /* null until the folder has been looked in. A count of 0 is a fact
+         worth reporting, and quite different from not having looked. */
+      seen: seen
+    };
   };
 
   function tell() {
@@ -431,6 +437,8 @@
           var pushed = writes.length;
           return writes.reduce(function (p, run) { return p.then(run); }, Promise.resolve())
             .then(function () {
+              seen = { files: mine.length, at: Date.now() };
+              tell();
               return { pulled: pulled, pushed: pushed, files: mine.length };
             });
         });
@@ -476,6 +484,7 @@
   D.disconnect = function () {
     dropToken();
     folderId = null;
+    seen = null;
     forget(ON_KEY);
     setState(D.supported ? 'off' : 'unsupported');
     return Promise.resolve();

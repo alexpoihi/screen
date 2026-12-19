@@ -1384,6 +1384,17 @@
       onUpload: actionOpenFile,
       driveBar: $('dashboard-drive'),
       onDriveConnect: connectDrive,
+      onDriveCheck: function () {
+        DRIVE.reconcile().then(function (result) {
+          DASH.render();
+          if (!result) return;
+          if (result.pulled) {
+            global.alert(result.pulled === 1
+              ? '1 script came down from Drive.'
+              : result.pulled + ' scripts came down from Drive.');
+          }
+        });
+      },
       onDriveChange: changeDrive,
       onFolderConnect: connectFolder,
       onFolderReconnect: function () { FOLDER.reconnect().then(afterFolder); },

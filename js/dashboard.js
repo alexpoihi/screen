@@ -426,9 +426,23 @@
 
     var html;
     if (info.state === 'on') {
+      /* Connected is not the same as holding anything, and the two used to
+         look identical. The count is the difference. */
+      var found;
+      if (!info.seen) {
+        found = 'not looked yet';
+      } else if (info.seen.files === 0) {
+        found = '<strong>no scripts</strong> of its own in there yet';
+      } else {
+        found = '<strong>' + info.seen.files +
+                (info.seen.files === 1 ? '</strong> script' : '</strong> scripts') + ' in there';
+      }
+
       html = '<span class="folder-dot is-on" aria-hidden="true"></span>' +
-        '<span class="folder-where">Syncing to Drive · <strong>' +
-          escapeHtml(info.name) + '</strong></span>' +
+        '<span class="folder-where">Syncing to <strong>' +
+          escapeHtml(info.name) + '</strong> · ' + found + '</span>' +
+        '<button type="button" class="link-button" data-act="drive-check" ' +
+                'title="Look in the Drive folder again now">Check now</button>' +
         '<button type="button" class="link-button" data-act="drive-change" ' +
                 'title="Stop syncing this browser to Google Drive">Stop…</button>';
     } else if (info.state === 'blocked') {
@@ -544,6 +558,7 @@
       if (act === 'restore') { callbacks.onRestore(); return; }
       if (act === 'upload') { callbacks.onUpload(); return; }
       if (act === 'drive-connect') { callbacks.onDriveConnect(); return; }
+      if (act === 'drive-check') { callbacks.onDriveCheck(); return; }
       if (act === 'drive-change') { callbacks.onDriveChange(); return; }
       if (act === 'folder-connect') { callbacks.onFolderConnect(); return; }
       if (act === 'folder-reconnect') { callbacks.onFolderReconnect(); return; }
