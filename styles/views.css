@@ -811,6 +811,22 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 
 /* --- Nothing here yet -------------------------------------------------------- */
 
+/* The two ways in that are not starting from nothing, side by side, because
+   neither is more likely than the other. */
+.empty-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.empty-or {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
 .dashboard-empty-alt {
   font-size: 12px;
   color: var(--text-faint);

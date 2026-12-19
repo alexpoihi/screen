@@ -325,14 +325,22 @@
     if (emptyButton) emptyButton.hidden = true;
 
     if (!all.length) {
+      /* Drive is only offered once it has been set up. A button that cannot
+         do anything is worse than one that is not there. */
+      var fromDrive = SW.drive && SW.drive.pickable && SW.drive.pickable();
+
       grid.innerHTML =
         '<div class="dashboard-empty">' +
-          '<h2>No scripts yet</h2>' +
-          '<p>Start one and it lives in this browser — no account, nothing to sign in to.</p>' +
-          '<button type="button" class="primary" data-act="new-first">New Project</button>' +
-          '<p class="dashboard-empty-alt">Already written somewhere else? ' +
-            '<button type="button" class="link-button" data-act="upload">Upload a file</button> ' +
-            'or <button type="button" class="link-button" data-act="restore">restore a backup</button>.</p>' +
+          '<h2>No current projects.</h2>' +
+          '<button type="button" class="primary" data-act="new-first">' +
+            'Create a new project</button>' +
+          '<div class="empty-choices">' +
+            '<button type="button" data-act="upload">Choose a file</button>' +
+            (fromDrive
+              ? '<span class="empty-or">or</span>' +
+                '<button type="button" data-act="drive-pick">Add from Drive</button>'
+              : '') +
+          '</div>' +
         '</div>';
       return;
     }

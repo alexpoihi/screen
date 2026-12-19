@@ -1001,6 +1001,30 @@
     });
   }
 
+  /* Pick, take in, and say what happened. */
+  function pickFromDrive() {
+    return DRIVE.pick().then(function (ids) {
+      if (!ids.length) return null;
+      return DRIVE.adopt(ids).then(function (result) {
+        /* Adopting moves files into the folder, so the count that was true
+           a moment ago no longer is. */
+        return DRIVE.reconcile().then(function () { return result; });
+      }).then(function (result) {
+        DASH.render();
+        var said = result.added
+          ? (result.added === 1
+              ? '\u201c' + result.titles[0] + '\u201d is now in your library.'
+              : result.added + ' scripts are now in your library.')
+          : '';
+        var trouble = result.failed
+          ? (said ? '\n\n' : '') + result.failed +
+            (result.failed === 1 ? ' file was not a Screen script.'
+                                 : ' files were not Screen scripts.')
+          : '';
+        if (said || trouble) global.alert(said + trouble);
+      });
+    });
+  }
   function changeDrive() {
     if (!global.confirm('Stop syncing this browser with Google Drive?\n\n' +
         'Your scripts stay in this browser, and the files already in Drive ' +
@@ -1396,27 +1420,13 @@
         });
       },
       onDrivePick: function () {
-        DRIVE.pick().then(function (ids) {
-          if (!ids.length) return null;
-          return DRIVE.adopt(ids).then(function (result) {
-            /* Adopting moves files into the folder, so the count that was
-               true a moment ago no longer is. */
-            return DRIVE.reconcile().then(function () { return result; });
-          }).then(function (result) {
-            DASH.render();
-            var said = result.added
-              ? (result.added === 1
-                  ? '\u201c' + result.titles[0] + '\u201d is now part of your library.'
-                  : result.added + ' scripts are now part of your library.')
-              : '';
-            var trouble = result.failed
-              ? (said ? '\n\n' : '') + result.failed +
-                (result.failed === 1 ? ' file was not a Screen script.'
-                                     : ' files were not Screen scripts.')
-              : '';
-            if (said || trouble) global.alert(said + trouble);
-          });
-        });
+        /* Offered from the empty library before anyone has signed in, so
+           the sign-in happens on the way rather than as a separate errand. */
+        var ready = DRIVE.canPick()
+          ? Promise.resolve(true)
+          : DRIVE.connect().then(function () { DASH.render(); return DRIVE.canPick(); });
+
+        ready.then(function (ok) { if (ok) pickFromDrive(); });
       },
       onDriveChange: changeDrive,
       onFolderConnect: connectFolder,

@@ -76,6 +76,10 @@
      separately from sync itself. */
   D.canPick = function () { return D.supported && !!pickerKey && state === 'on'; };
 
+  /* Set up for picking, whether or not the connection is live yet. The empty
+     library offers it before anyone has signed in, and signs in on the way. */
+  D.pickable = function () { return D.supported && !!pickerKey; };
+
   /* --- Telling the app ------------------------------------------------------ */
 
   D.onChange = function (fn) { if (typeof fn === 'function') listeners.push(fn); };
