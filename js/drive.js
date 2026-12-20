@@ -41,6 +41,7 @@
 
   var FILES_KEY = 'screenwriter.drive.files';    /* project id -> Drive file id */
   var FOLDER_KEY = 'screenwriter.drive.folderId';
+  var CHOSEN_KEY = 'screenwriter.drive.folderChosen';  /* picked, not found */
   var ON_KEY = 'screenwriter.drive.on';          /* reconnect quietly next visit */
   var TOKEN_KEY = 'screenwriter.drive.token';    /* the access token, until it lapses */
 
@@ -281,6 +282,7 @@
 
   function ensureFolder() {
     var known = readJson(FOLDER_KEY, null);
+    var chosen = readJson(CHOSEN_KEY, false);
 
     var check = known
       ? call(API + '/files/' + encodeURIComponent(known) + '?fields=id,trashed')
@@ -290,6 +292,13 @@
 
     return check.then(function (id) {
       if (id) { folderId = id; return id; }
+
+      /* A folder that was chosen and has since gone is a question for the
+         writer, not something to paper over by making another one and
+         syncing into it as though nothing had happened. */
+      if (chosen) {
+        throw new Error('the folder you chose is gone — choose another in Settings');
+      }
 
       return query("mimeType='" + FOLDER_MIME + "' and name='" +
                    folderName.replace(/'/g, "\\'") + "' and trashed=false",
@@ -630,6 +639,101 @@
     });
   };
 
+  /* --- Choosing where the scripts live -------------------------------------------
+     Picking a folder is the only way to point the app at one it did not make
+     itself: under drive.file a folder created by hand is invisible, so it
+     cannot be searched for by name, only handed over. Google grants access to
+     what is picked, which is enough to write into it.
+
+     What it does not grant is sight of what is already in there — a picked
+     folder's contents are not covered. Files that were there before still
+     have to come in one at a time through Add from Drive. */
+
+  function pickFolder() {
+    return requestToken().then(function (access) {
+      return loadPicker().then(function () {
+        return new Promise(function (resolve) {
+          var view = new global.google.picker.DocsView(
+                       global.google.picker.ViewId.FOLDERS)
+            .setIncludeFolders(true)
+            .setSelectFolderEnabled(true)
+            .setMimeTypes(FOLDER_MIME);
+
+          var picker = new global.google.picker.PickerBuilder()
+            .addView(view)
+            .setOAuthToken(access)
+            .setDeveloperKey(pickerKey)
+            .setTitle('Choose the folder Screen should keep scripts in')
+            .setCallback(function (data) {
+              var action = data[global.google.picker.Response.ACTION];
+              if (action === global.google.picker.Action.PICKED) {
+                var doc = (data[global.google.picker.Response.DOCUMENTS] || [])[0];
+                resolve(doc ? {
+                  id: doc[global.google.picker.Document.ID],
+                  name: doc[global.google.picker.Document.NAME]
+                } : null);
+              } else if (action === global.google.picker.Action.CANCEL) {
+                resolve(null);
+              }
+            })
+            .build();
+
+          picker.setVisible(true);
+        });
+      });
+    });
+  }
+
+  /* Everything the app already keeps in Drive follows the library to its new
+     home, so one folder holds the lot rather than the scripts being split
+     across wherever each of them happened to be written. */
+  function moveLibraryTo(target) {
+    var ids = Object.keys(fileIds);
+
+    return ids.reduce(function (chain, projectId) {
+      var fileId = fileIds[projectId];
+      return chain.then(function (moved) {
+        return call(API + '/files/' + encodeURIComponent(fileId) + '?fields=parents')
+          .then(function (meta) {
+            var parents = meta.parents || [];
+            if (parents.indexOf(target) !== -1) return moved;
+            return call(API + '/files/' + encodeURIComponent(fileId) +
+                        '?fields=id&addParents=' + encodeURIComponent(target) +
+                        (parents.length
+                          ? '&removeParents=' + encodeURIComponent(parents.join(','))
+                          : ''),
+                        { method: 'PATCH' })
+              .then(function () { return moved + 1; });
+          })
+          .catch(function () { return moved; });
+      });
+    }, Promise.resolve(0));
+  }
+
+  /* Resolves with { name, moved } once the move is done, or null if the
+     writer closed the picker. */
+  D.chooseFolder = function () {
+    if (!D.canPick()) return Promise.resolve(null);
+
+    return pickFolder().then(function (choice) {
+      if (!choice) return null;
+
+      folderName = choice.name || folderName;
+      folderId = choice.id;
+      writeJson(FOLDER_KEY, folderId);
+      writeJson(CHOSEN_KEY, true);
+
+      return moveLibraryTo(folderId).then(function (moved) {
+        seen = null;
+        setState('on');
+        return { name: folderName, moved: moved };
+      });
+    }).catch(function (err) {
+      setState('error', err && err.message ? err.message : 'the folder could not be set');
+      return null;
+    });
+  };
+
   /* --- Connecting -------------------------------------------------------------- */
 
   function begin() {
@@ -666,6 +770,7 @@
     dropToken();
     folderId = null;
     seen = null;
+    forget(CHOSEN_KEY);
     forget(ON_KEY);
     setState(D.supported ? 'off' : 'unsupported');
     return Promise.resolve();

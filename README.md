@@ -475,6 +475,26 @@ The client ID is not a secret. Browser OAuth clients are public by design, which
 is why Google has you pin one to a list of origins instead — a copy of the ID on
 another domain will not work.
 
+### Choosing which folder
+
+By default Screen makes a folder called `Screen` at the top of your Drive. To
+keep the scripts somewhere else — inside `Apps`, say — use **Change folder…**
+in Settings and pick it.
+
+Picking is the only way to point Screen at a folder it did not create. Under
+`drive.file` a folder you made by hand is invisible to it: it cannot be
+searched for by name, only handed over. Choosing one also moves every script
+Screen already keeps in Drive into it, so the library stays in one place.
+
+What picking a folder does **not** do is give Screen sight of what is already
+inside it — a picked folder's contents are not covered by the scope. Scripts
+that were in there before still have to come in one at a time through **Add
+from Drive…**.
+
+Once a folder has been chosen, Screen will never make another. If that folder
+is deleted, it says so and waits rather than quietly starting a new one
+somewhere else.
+
 ### Taking in a script already in Drive
 
 A file you put in the Drive folder yourself is invisible to Screen — see the

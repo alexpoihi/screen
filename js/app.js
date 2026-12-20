@@ -1025,6 +1025,21 @@
       });
     });
   }
+  function chooseDriveFolder() {
+    DRIVE.chooseFolder().then(function (result) {
+      if (!result) return;
+      return DRIVE.reconcile().then(function () {
+        DASH.render();
+        global.alert('Scripts will be kept in \u201c' + result.name + '\u201d from now on.' +
+          (result.moved
+            ? '\n\n' + result.moved +
+              (result.moved === 1 ? ' script already in Drive was moved there.'
+                                  : ' scripts already in Drive were moved there.')
+            : ''));
+      });
+    });
+  }
+
   function changeDrive() {
     if (!global.confirm('Stop syncing this browser with Google Drive?\n\n' +
         'Your scripts stay in this browser, and the files already in Drive ' +
@@ -1428,6 +1443,7 @@
 
         ready.then(function (ok) { if (ok) pickFromDrive(); });
       },
+      onDriveFolder: chooseDriveFolder,
       onDriveChange: changeDrive,
       onFolderConnect: connectFolder,
       onFolderReconnect: function () { FOLDER.reconnect().then(afterFolder); },

@@ -485,7 +485,10 @@
         (info.canPick
           ? '<button type="button" class="link-button" data-act="drive-pick" ' +
                     'title="Take a script already in your Drive into Screen">' +
-            'Add from Drive…</button>'
+            'Add from Drive…</button>' +
+            '<button type="button" class="link-button" data-act="drive-folder" ' +
+                    'title="Keep the scripts in a different folder in your Drive">' +
+            'Change folder…</button>'
           : '') +
         '<button type="button" class="link-button" data-act="drive-change" ' +
                 'title="Stop syncing this browser to Google Drive">Stop…</button>';
@@ -604,6 +607,7 @@
       if (act === 'drive-connect') { callbacks.onDriveConnect(); return; }
       if (act === 'drive-check') { callbacks.onDriveCheck(); return; }
       if (act === 'drive-pick') { callbacks.onDrivePick(); return; }
+      if (act === 'drive-folder') { callbacks.onDriveFolder(); return; }
       if (act === 'drive-change') { callbacks.onDriveChange(); return; }
       if (act === 'folder-connect') { callbacks.onFolderConnect(); return; }
       if (act === 'folder-reconnect') { callbacks.onFolderReconnect(); return; }
