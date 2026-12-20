@@ -377,6 +377,75 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 
 .dashboard-folder .link-button { font-size: 11px; text-align: left; }
 
+/* The sentence takes the slack so the actions sit together at the end of the
+   row rather than trailing off the end of the words — and it gives way with an
+   ellipsis rather than shoving the last button onto a line of its own. */
+.dashboard-folder .folder-where {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The buttons travel together and sit at the end of the row. When the sentence
+   and the buttons cannot share a line the whole group drops to the next one,
+   still ranged right, rather than one button stranding itself. */
+.folder-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Ranged right only when there is a sentence to range them against. On a row
+   that is nothing but its one button, the button starts where reading does. */
+.folder-where ~ .folder-actions { margin-left: auto; }
+
+/* These used to be underlined words, which left the settings panel half links
+   and half buttons — Back Up and Restore directly below are buttons, so these
+   are too. Sized a shade smaller than those, because the row is a status line
+   that happens to have actions on it, not a row of actions. */
+.folder-action {
+  flex: 0 0 auto;
+  padding: 4px 11px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.folder-action:hover { background: var(--surface); border-color: var(--text-faint); }
+.folder-action:active { background: var(--surface-3); }
+
+/* The one thing the row exists to let you do. */
+.folder-action.is-primary {
+  background: var(--brand-gradient);
+  border-color: transparent;
+  color: var(--text-invert);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.folder-action.is-primary:hover,
+.folder-action.is-primary:active {
+  background: var(--brand-gradient);
+  border-color: transparent;
+  filter: brightness(1.06);
+}
+
+/* Stopping should be easy to find and hard to press by mistake: it reads in
+   the warning colour and stands clear of the buttons it is not. */
+.folder-action.is-danger { margin-left: 5px; color: var(--danger); }
+
+.folder-action.is-danger:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
 .link-button {
   background: none;
   border: 0;
@@ -766,7 +835,7 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 .is-rows .project-body {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px 196px 104px;
+  grid-template-columns: minmax(0, 1fr) 290px 196px 104px;
   align-items: center;
   gap: 20px;
   min-width: 0;
@@ -794,7 +863,7 @@ button.primary:hover { background: var(--accent-hover); border-color: var(--acce
 
 /* Narrow windows drop columns from the right rather than crushing them. */
 @media (max-width: 1180px) {
-  .is-rows .project-body { grid-template-columns: minmax(0, 1fr) 210px 104px; }
+  .is-rows .project-body { grid-template-columns: minmax(0, 1fr) 250px 104px; }
   .is-rows .project-stats { display: none; }
 }
 

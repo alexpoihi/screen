@@ -406,6 +406,14 @@
      A quiet strip in the head. It says what is true right now and offers the
      one thing worth doing about it — never more than one button. */
 
+  /* The row's buttons, kept in one box. A wrapping flex row breaks its line on
+     content width before it shrinks anything, so without this the last button
+     ends up alone under the sentence. */
+  function rowActions() {
+    var parts = [].slice.call(arguments).filter(Boolean);
+    return parts.length ? '<span class="folder-actions">' + parts.join('') + '</span>' : '';
+  }
+
   D.renderFolder = function (info) {
     if (!folderBar) return;
 
@@ -419,23 +427,24 @@
     if (info.state === 'on') {
       html = '<span class="folder-dot is-on" aria-hidden="true"></span>' +
         '<span class="folder-where">Saving to <strong>' + escapeHtml(info.name) + '</strong></span>' +
-        '<button type="button" class="link-button" data-act="folder-change" ' +
-                'title="Keep the scripts somewhere else, or stop using a folder">Change…</button>';
+        rowActions('<button type="button" class="folder-action" data-act="folder-change" ' +
+                'title="Keep the scripts somewhere else, or stop using a folder">Change…</button>');
     } else if (info.state === 'blocked') {
       html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
-        '<button type="button" class="link-button" data-act="folder-reconnect">' +
-          'Reconnect “' + escapeHtml(info.detail || 'your folder') + '”</button>';
+        rowActions('<button type="button" class="folder-action is-primary" data-act="folder-reconnect">' +
+          'Reconnect “' + escapeHtml(info.detail || 'your folder') + '”</button>');
     } else if (info.state === 'asking') {
       html = '<span class="folder-dot" aria-hidden="true"></span>' +
         '<span class="folder-where">Waiting for the folder…</span>';
     } else if (info.state === 'error') {
       html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
         '<span class="folder-where">Folder trouble: ' + escapeHtml(info.detail) + '</span>' +
-        '<button type="button" class="link-button" data-act="folder-connect">Choose again…</button>';
+        rowActions('<button type="button" class="folder-action is-primary" ' +
+                'data-act="folder-connect">Choose again…</button>');
     } else {
-      html = '<button type="button" class="link-button" data-act="folder-connect" ' +
+      html = rowActions('<button type="button" class="folder-action is-primary" data-act="folder-connect" ' +
                 'title="Keep every script as a file in a folder you can see in Finder">' +
-             'Save my scripts to a folder…</button>';
+             'Save my scripts to a folder…</button>');
     }
     folderBar.innerHTML = html;
   };
@@ -480,33 +489,35 @@
 
       html = '<span class="folder-dot is-on" aria-hidden="true"></span>' +
         '<span class="folder-where">Syncing to ' + where + ' · ' + found + '</span>' +
-        '<button type="button" class="link-button" data-act="drive-check" ' +
-                'title="Look in the Drive folder again now">Check now</button>' +
-        (info.canPick
-          ? '<button type="button" class="link-button" data-act="drive-pick" ' +
+        rowActions(
+          '<button type="button" class="folder-action" data-act="drive-check" ' +
+                  'title="Look in the Drive folder again now">Check now</button>',
+          info.canPick &&
+            '<button type="button" class="folder-action is-primary" data-act="drive-pick" ' +
                     'title="Take a script already in your Drive into Screen">' +
-            'Add from Drive…</button>' +
-            '<button type="button" class="link-button" data-act="drive-folder" ' +
+            'Add from Drive…</button>',
+          info.canPick &&
+            '<button type="button" class="folder-action" data-act="drive-folder" ' +
                     'title="Keep the scripts in a different folder in your Drive">' +
-            'Change folder…</button>'
-          : '') +
-        '<button type="button" class="link-button" data-act="drive-change" ' +
-                'title="Stop syncing this browser to Google Drive">Stop…</button>';
+            'Change folder…</button>',
+          '<button type="button" class="folder-action is-danger" data-act="drive-change" ' +
+                  'title="Stop syncing this browser to Google Drive">Stop…</button>');
     } else if (info.state === 'blocked') {
       html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
-        '<button type="button" class="link-button" data-act="drive-connect">' +
-          'Sign in to Google again</button>';
+        rowActions('<button type="button" class="folder-action is-primary" data-act="drive-connect">' +
+          'Sign in to Google again</button>');
     } else if (info.state === 'asking') {
       html = '<span class="folder-dot" aria-hidden="true"></span>' +
         '<span class="folder-where">Waiting for Google…</span>';
     } else if (info.state === 'error') {
       html = '<span class="folder-dot is-warn" aria-hidden="true"></span>' +
         '<span class="folder-where">Drive trouble: ' + escapeHtml(info.detail) + '</span>' +
-        '<button type="button" class="link-button" data-act="drive-connect">Try again…</button>';
+        rowActions('<button type="button" class="folder-action is-primary" ' +
+                'data-act="drive-connect">Try again…</button>');
     } else {
-      html = '<button type="button" class="link-button" data-act="drive-connect" ' +
+      html = rowActions('<button type="button" class="folder-action is-primary" data-act="drive-connect" ' +
                 'title="Keep every script in a folder in your Google Drive">' +
-             'Sync with Google Drive…</button>';
+             'Sync with Google Drive…</button>');
     }
     driveBar.innerHTML = html;
   };
